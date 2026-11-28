@@ -38,7 +38,8 @@ import train  # noqa: E402
 
 # Keys already encoded in train.default_run_name; any other varied key is appended to the name.
 NAMED_KEYS = {"dataset", "mode", "vocab_size", "msg_len", "n_candidates", "hard_distractors", "seed", "no_comm"}
-METRIC_COLUMNS = ["acc", "acc_random_msg", "acc_fixed_msg", "topsim", "n_unique_messages"]
+METRIC_COLUMNS = ["acc", "acc_random_msg", "acc_fixed_msg", "topsim", "topsim_p", "n_unique_messages",
+                  "items_per_message", "alphabet_used", "pct_novel_messages"]
 
 
 def expand(sweep: dict[str, Any]) -> list[dict[str, Any]]:
@@ -123,7 +124,7 @@ def flatten(config: dict[str, Any], final: dict[str, Any], varied: set[str]) -> 
 def aggregate(summary: pd.DataFrame, varied: set[str]) -> pd.DataFrame:
     """Mean and std over seeds for each configuration."""
     group_keys = [c for c in summary.columns if c in (NAMED_KEYS | varied) - {"seed"}]
-    metric_cols = [c for c in summary.columns if c.startswith(("test_", "heldout_"))]
+    metric_cols = [c for c in summary.columns if c.startswith(tuple(f"{split}_" for split in train.EVAL_SPLITS))]
     agg = summary.groupby(group_keys, dropna=False)[metric_cols].agg(["mean", "std"])
     agg.columns = [f"{metric}_{stat}" for metric, stat in agg.columns]
     agg.insert(0, "n_seeds", summary.groupby(group_keys, dropna=False).size())

@@ -1,0 +1,37 @@
+# Study 1 of Lazaridou et al. 2018: the referential game on VisA attribute vectors (data/visa.py),
+# with the paper's agents and learning (Section 2, Section 3, Appendix B).
+# Sweep the message length with configs/sweep_paper_visa.yaml.
+dataset: visa
+n_test: 100                # paper: 363 training / 100 test concepts (we have 387 / 100, see data/visa.py)
+n_chimeras: 100
+seed: 0
+data_seed: 0
+
+# game: K = 5 candidates (20% chance), alphabet of 100 symbols, maximum message length 2 / 5 / 10
+n_candidates: 5
+vocab_size: 100
+msg_len: 2
+
+# agents: one-layer sigmoid MLP encoder, single-layer LSTMs, all sizes 50
+encoder: mlp
+rnn: lstm
+feature_dim: 50
+hidden_dim: 50
+
+# learning: both agents are trained with REINFORCE on a 0/1 reward, entropy bonus on each policy,
+# no baseline (the paper does not mention one), RMSprop with lr 1e-4, mini-batches of 32
+mode: paper
+use_baseline: false
+entropy_coef: 0.01         # speaker
+listener_entropy_coef: 0.001
+optimizer: rmsprop
+lr: 0.0001
+batch_size: 32
+epochs: 50
+steps_per_epoch: 1000
+
+# evaluation: training accuracy (Table 1), topsim on cosine meaning distance with a permutation test
+eval_train: true
+topsim_meaning: cosine
+n_permutations: 1000
+eval_games: 1000

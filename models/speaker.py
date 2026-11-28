@@ -93,7 +93,11 @@ class Speaker(nn.Module):
         # A linear map from one-hot to embedding, so straight-through gradients can pass through it.
         self.symbol_embed = nn.Linear(vocab_size, hidden_dim, bias=False)
         self.start = nn.Parameter(torch.zeros(hidden_dim))  # learned "begin message" input
-        self.cell = nn.GRUCell(hidden_dim, hidden_dim) if rnn == "gru" else nn.LSTMCell(hidden_dim, hidden_dim)
+        # Separate attribute names keep Level 1 checkpoints (which have `gru`) loadable.
+        if rnn == "gru":
+            self.gru = nn.GRUCell(hidden_dim, hidden_dim)
+        else:
+            self.lstm = nn.LSTMCell(hidden_dim, hidden_dim)
         self.out = nn.Linear(hidden_dim, vocab_size)
 
     def forward(self, images: torch.Tensor) -> Message:
@@ -104,9 +108,9 @@ class Speaker(nn.Module):
         symbols, onehots, log_probs, entropies = [], [], [], []
         for _ in range(self.msg_len):
             if self.rnn == "gru":
-                h = self.cell(x, h)
+                h = self.gru(x, h)
             else:
-                h, c = self.cell(x, (h, c))
+                h, c = self.lstm(x, (h, c))
             logits = self.out(h)
             dist = Categorical(logits=logits)
             if not self.training:

@@ -1,0 +1,6 @@
+# Study 1, paper Table 1 / Table 2: maximum message length 2, 5 and 10 on VisA, 3 seeds each.
+name: paper_visa
+base: configs/paper_visa.yaml
+seeds: [0, 1, 2]
+grid:
+  msg_len: [2, 5, 10]

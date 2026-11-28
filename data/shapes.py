@@ -160,7 +160,10 @@ class ShapeSplit:
     By default any image can be a target or a distractor. `target_idx` / `distractor_idx`
     restrict that (see `cross_split`, which uses them to mix two splits in one game).
     `attributes` names the columns of `attrs` and their values; it defaults to this
-    file's shapes, and other datasets (data/shapes3d.py) pass their own.
+    file's shapes, and other datasets (data/shapes3d.py, data/visa.py) pass their own.
+    `images` can also be attribute vectors (N x D, data/visa.py); `value_scale` is what
+    float_images divides by (255 for uint8 pixels, 1 for 0/1 vectors). `item_info`, if
+    given, is what `describe` returns per item (e.g. {"concept": "cat"}).
     """
 
     name: str
@@ -169,6 +172,8 @@ class ShapeSplit:
     target_idx: np.ndarray | None = None
     distractor_idx: np.ndarray | None = None
     attributes: dict[str, list[str]] = field(default_factory=lambda: ATTRIBUTES)
+    value_scale: float = 255.0
+    item_info: list[dict[str, str]] | None = None
     combo_ids: np.ndarray = field(init=False)
     n_combos: int = field(init=False)
     _hard_pool: dict[int, np.ndarray] = field(init=False, repr=False)
@@ -176,8 +181,12 @@ class ShapeSplit:
 
     def __post_init__(self) -> None:
         # Encode each attribute vector as one integer so "same combination?" is a cheap comparison.
-        self.combo_ids = np.ravel_multi_index(self.attrs.T, self.attr_sizes)
-        self.n_combos = len(np.unique(self.combo_ids))
+        # One integer per distinct attribute vector (numbered within this split), so
+        # "same combination?" is a cheap comparison. np.unique rather than ravel_multi_index
+        # because VisA's 626 binary attributes have far more combinations than an int64 holds.
+        self._combo_rows, inverse = np.unique(self.attrs, axis=0, return_inverse=True)
+        self.combo_ids = inverse.reshape(-1)
+        self.n_combos = len(self._combo_rows)
         self._hard_pool = {}
         self._distractor_ok = np.ones(len(self.attrs), dtype=bool)
         if self.distractor_idx is not None:
@@ -197,6 +206,8 @@ class ShapeSplit:
 
     def describe(self, i: int) -> dict[str, str]:
         """Attribute values of image i by name, e.g. {"shape": "circle", "colour": "blue", ...}."""
+        if self.item_info is not None:
+            return self.item_info[i]
         return {name: values[int(v)] for (name, values), v in zip(self.attributes.items(), self.attrs[i])}
 
     def to(self, device: torch.device | str) -> "ShapeSplit":
@@ -207,14 +218,14 @@ class ShapeSplit:
     def float_images(self, idx: np.ndarray | torch.Tensor) -> torch.Tensor:
         """Index images and convert to float in [0, 1]. Keeps any leading index shape."""
         idx_t = torch.as_tensor(idx, device=self.images.device)
-        flat = self.images[idx_t.reshape(-1)].float() / 255.0
+        flat = self.images[idx_t.reshape(-1)].float() / self.value_scale
         return flat.reshape(*idx_t.shape, *self.images.shape[1:])
 
     def hard_pool(self, combo_id: int) -> np.ndarray:
         """Indices of images whose combination shares >= 2 attributes with `combo_id` (but isn't it)."""
         if combo_id in self._hard_pool:
             return self._hard_pool[combo_id]
-        target = np.array(np.unravel_index(combo_id, self.attr_sizes))
+        target = self._combo_rows[combo_id]
         shared = (self.attrs == target).sum(axis=1)
         pool = np.flatnonzero((shared >= 2) & (self.combo_ids != combo_id) & self._distractor_ok)
         # Cache only when combinations are few (shapes: 120). With 3D Shapes nearly every image is
@@ -290,6 +301,9 @@ def cross_split(name: str, target_split: ShapeSplit, distractor_split: ShapeSpli
         target_idx=np.arange(n, n + len(target_split)),
         distractor_idx=np.arange(n),
         attributes=target_split.attributes,
+        value_scale=target_split.value_scale,
+        item_info=None if target_split.item_info is None or distractor_split.item_info is None
+        else distractor_split.item_info + target_split.item_info,
     )
 
 

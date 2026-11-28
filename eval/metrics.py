@@ -13,8 +13,8 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
-from scipy.spatial.distance import pdist
-from scipy.stats import spearmanr
+from scipy.spatial.distance import pdist, squareform
+from scipy.stats import rankdata, spearmanr
 
 from data.shapes import ATTRIBUTES, ShapeSplit
 from models.listener import Listener
@@ -122,24 +122,92 @@ def message_distances(messages: np.ndarray) -> np.ndarray:
     return table[inverse[rows], inverse[cols]]
 
 
-def topographic_similarity(
-    attrs: np.ndarray, messages: np.ndarray, max_items: int = 1000, seed: int = 0
-) -> float:
-    """Spearman correlation between attribute distance (Hamming) and message distance (edit).
+MEANING_METRICS = ("hamming", "cosine")
 
-    1.0 means "images that differ in more attributes always get more different
-    messages" — a perfectly structured, compositional-looking language.
-    0 means message similarity tells you nothing about image similarity.
-    Returns 0.0 when either distance is constant (correlation is undefined).
-    """
+
+def _topsim_inputs(
+    attrs: np.ndarray, messages: np.ndarray, max_items: int, seed: int, meaning: str
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(meaning distances, message distances, the messages used), all over the same item pairs."""
+    if meaning not in MEANING_METRICS:
+        raise ValueError(f"meaning must be one of {MEANING_METRICS}, got {meaning!r}")
     if len(attrs) > max_items:
         idx = np.random.default_rng(seed).choice(len(attrs), size=max_items, replace=False)
         attrs, messages = attrs[idx], messages[idx]
-    attr_dist = pdist(attrs, metric="hamming")
-    msg_dist = message_distances(messages)
-    if np.ptp(attr_dist) == 0 or np.ptp(msg_dist) == 0:
+    return pdist(attrs.astype(float), metric=meaning), message_distances(messages), messages
+
+
+def topographic_similarity(
+    attrs: np.ndarray, messages: np.ndarray, max_items: int = 1000, seed: int = 0, meaning: str = "hamming"
+) -> float:
+    """Spearman correlation between meaning distance and message distance (edit).
+
+    meaning="hamming": fraction of attributes that differ (Level 1, categorical attributes).
+    meaning="cosine": 1 - cosine similarity of the attribute vectors, as in Lazaridou et al.
+    2018 for VisA. (The paper reports minus the correlation with cosine *similarity*, which
+    is the same number.)
+
+    1.0 means "items that differ more always get more different messages", a perfectly
+    structured, compositional-looking language. 0 means message similarity tells you
+    nothing about item similarity. Returns 0.0 when either distance is constant.
+    """
+    meaning_dist, msg_dist, _ = _topsim_inputs(attrs, messages, max_items, seed, meaning)
+    if np.ptp(meaning_dist) == 0 or np.ptp(msg_dist) == 0:
         return 0.0
-    return float(spearmanr(attr_dist, msg_dist).statistic)
+    return float(spearmanr(meaning_dist, msg_dist).statistic)
+
+
+def topsim_permutation_pvalue(
+    attrs: np.ndarray, messages: np.ndarray, n_permutations: int = 1000, max_items: int = 1000,
+    seed: int = 0, meaning: str = "hamming",
+) -> float:
+    """p-value of topsim against shuffling which message goes with which item.
+
+    Under the null hypothesis messages are unrelated to meanings, so we reassign messages to
+    items at random and count how often the shuffled topsim reaches the real one.
+    Returns (1 + #{shuffled >= real}) / (1 + n_permutations).
+    """
+    meaning_dist, msg_dist, used = _topsim_inputs(attrs, messages, max_items, seed, meaning)
+    if np.ptp(meaning_dist) == 0 or np.ptp(msg_dist) == 0:
+        return 1.0
+    # Spearman = Pearson correlation of ranks; rank the meaning distances once.
+    meaning_rank = rankdata(meaning_dist)
+    meaning_rank = (meaning_rank - meaning_rank.mean()) / meaning_rank.std()
+    square = squareform(msg_dist)
+    rows, cols = np.triu_indices(len(used), k=1)
+
+    def rho(dist: np.ndarray) -> float:
+        r = rankdata(dist)
+        return float(np.mean(meaning_rank * (r - r.mean()) / r.std()))
+
+    real = rho(msg_dist)
+    rng = np.random.default_rng(seed + 1)
+    hits = 0
+    for _ in range(n_permutations):
+        perm = rng.permutation(len(used))
+        hits += int(rho(square[perm[rows], perm[cols]]) >= real)
+    return (1 + hits) / (1 + n_permutations)
+
+
+def lexicon_stats(messages: np.ndarray, reference: np.ndarray | None = None) -> dict[str, float]:
+    """How the speaker uses its vocabulary on these items.
+
+    n_unique_messages:    lexicon size (distinct messages).
+    items_per_message:    ambiguity, the average number of items sharing a message.
+    alphabet_used:        distinct symbols used anywhere (paper Table 1, "alphabet size").
+    pct_novel_messages:   with `reference` (the training items' messages): the percentage of
+                          these items whose message never occurred in training (paper Table 2).
+    """
+    unique = np.unique(messages, axis=0)
+    stats: dict[str, float] = {
+        "n_unique_messages": int(len(unique)),
+        "items_per_message": round(len(messages) / len(unique), 3),
+        "alphabet_used": int(len(np.unique(messages))),
+    }
+    if reference is not None:
+        seen = {tuple(m) for m in reference}
+        stats["pct_novel_messages"] = round(100 * float(np.mean([tuple(m) not in seen for m in messages])), 2)
+    return stats
 
 
 # ---------------------------------------------------------------------------

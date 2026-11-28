@@ -31,13 +31,18 @@ class Listener(nn.Module):
         self.encoder = build_encoder(encoder, feature_dim, tuple(input_shape))
         # Linear on one-hots (instead of nn.Embedding on integers) so gradients reach the speaker.
         self.symbol_embed = nn.Linear(vocab_size, hidden_dim, bias=False)
-        rnn_class = nn.GRU if rnn == "gru" else nn.LSTM
-        self.rnn = rnn_class(hidden_dim, hidden_dim, batch_first=True)
+        # Separate attribute names keep Level 1 checkpoints (which have `gru`) loadable.
+        self.rnn_kind = rnn
+        if rnn == "gru":
+            self.gru = nn.GRU(hidden_dim, hidden_dim, batch_first=True)
+        else:
+            self.lstm = nn.LSTM(hidden_dim, hidden_dim, batch_first=True)
         self.to_feature = nn.Linear(hidden_dim, feature_dim)
 
     def encode_message(self, onehots: torch.Tensor) -> torch.Tensor:
         """onehots: (B, L, V) -> (B, feature_dim)."""
-        _, state = self.rnn(self.symbol_embed(onehots))
+        rnn = self.gru if self.rnn_kind == "gru" else self.lstm
+        _, state = rnn(self.symbol_embed(onehots))
         h = state[0] if isinstance(state, tuple) else state  # the LSTM returns (h, c)
         return self.to_feature(h[-1])
 

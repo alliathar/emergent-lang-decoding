@@ -20,7 +20,7 @@ def test_splits_shapes_and_heldout_pairs():
 
     assert not pairs(splits["heldout"]) & (pairs(splits["train"]) | pairs(splits["test"]))
     # Every row is a distinct scene, so no image is in two splits.
-    ids = np.concatenate([s.combo_ids for s in splits.values()])
+    ids = np.concatenate([np.ravel_multi_index(s.attrs.T, s.attr_sizes) for s in splits.values()])
     assert len(np.unique(ids)) == len(ids)
 
 
