@@ -1,0 +1,14 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,13,7,made_of_wood,1,0.4286,0.12
+0,65,7,has_lid,1,0.2857,0.03
+0,71,15,has_neck,1,0.6,0.23
+0,87,69,has_neck,0,0.8261,0.77
+0,89,2,has_whiskers,1,1.0,0.09
+1,1,1,has_slots,1,1.0,0.01
+1,13,8,made_of_wood,1,0.375,0.12
+1,26,5,has_peel,1,0.4,0.03
+1,65,24,has_head,0,0.9583,0.75
+1,69,8,beh_-_eats,1,0.625,0.19
+1,71,9,has_eyes,1,0.6667,0.22
+1,87,29,has_tail,1,0.3793,0.2
+1,92,16,is_white,0,0.875,0.68

@@ -1,0 +1,10 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,46,1,has_2_arms,1,1.0,0.01
+0,54,35,has_head,0,0.9714,0.75
+0,76,1,has_strap,1,1.0,0.01
+0,94,63,has_head,1,0.381,0.25
+1,9,35,has_head,0,0.9714,0.75
+1,42,3,has_4_legs,1,0.6667,0.08
+1,46,1,has_strap,1,1.0,0.01
+1,67,1,has_2_arms,1,1.0,0.01
+1,76,60,has_head,1,0.3833,0.25

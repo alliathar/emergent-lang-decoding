@@ -1,0 +1,14 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,1,5,made_of_metal,1,0.6,0.22
+0,21,29,is_black,1,0.7241,0.43
+0,35,6,is_small,1,0.8333,0.15
+0,47,17,is_silver,1,0.6471,0.23
+0,87,17,has_mouth,1,1.0,0.17
+0,94,26,has_head,0,1.0,0.73
+1,7,9,is_small,1,0.5556,0.15
+1,21,45,has_eyes,0,1.0,0.74
+1,36,25,has_eyes,1,1.0,0.26
+1,68,1,has_crest,1,1.0,0.01
+1,87,11,is_green,1,0.6364,0.15
+1,94,8,has_roof,1,0.625,0.05
+1,97,1,is_hollow,1,1.0,0.01

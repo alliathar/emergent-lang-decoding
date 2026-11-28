@@ -1,0 +1,76 @@
+run adam_gumbel on cpu
+epoch   1 | train acc 0.539 loss 0.922 | val acc 0.740 | entropy 2.11 | 15s
+epoch   2 | train acc 0.734 loss 0.510 | val acc 0.767 | entropy 0.75 | 31s
+epoch   3 | train acc 0.750 loss 0.463 | val acc 0.782 | entropy 0.59 | 47s
+epoch   4 | train acc 0.761 loss 0.440 | val acc 0.791 | entropy 0.60 | 63s
+epoch   5 | train acc 0.774 loss 0.412 | val acc 0.811 | entropy 0.59 | 79s
+epoch   6 | train acc 0.780 loss 0.404 | val acc 0.832 | entropy 0.55 | 95s
+epoch   7 | train acc 0.779 loss 0.406 | val acc 0.759 | entropy 0.50 | 110s
+epoch   8 | train acc 0.674 loss 0.619 | val acc 0.702 | entropy 0.37 | 125s
+epoch   9 | train acc 0.679 loss 0.614 | val acc 0.703 | entropy 0.25 | 141s
+epoch  10 | train acc 0.715 loss 0.552 | val acc 0.770 | entropy 0.39 | 157s
+epoch  11 | train acc 0.754 loss 0.454 | val acc 0.747 | entropy 0.47 | 172s
+epoch  12 | train acc 0.782 loss 0.401 | val acc 0.807 | entropy 0.60 | 188s
+epoch  13 | train acc 0.796 loss 0.377 | val acc 0.802 | entropy 0.56 | 199s
+epoch  14 | train acc 0.815 loss 0.341 | val acc 0.830 | entropy 0.45 | 215s
+epoch  15 | train acc 0.824 loss 0.319 | val acc 0.824 | entropy 0.37 | 231s
+epoch  16 | train acc 0.824 loss 0.318 | val acc 0.809 | entropy 0.32 | 245s
+epoch  17 | train acc 0.828 loss 0.306 | val acc 0.821 | entropy 0.29 | 257s
+epoch  18 | train acc 0.830 loss 0.303 | val acc 0.833 | entropy 0.27 | 270s
+epoch  19 | train acc 0.824 loss 0.312 | val acc 0.837 | entropy 0.29 | 290s
+epoch  20 | train acc 0.825 loss 0.306 | val acc 0.859 | entropy 0.25 | 306s
+epoch  21 | train acc 0.828 loss 0.300 | val acc 0.840 | entropy 0.25 | 321s
+epoch  22 | train acc 0.834 loss 0.292 | val acc 0.857 | entropy 0.23 | 337s
+epoch  23 | train acc 0.832 loss 0.296 | val acc 0.857 | entropy 0.21 | 353s
+epoch  24 | train acc 0.826 loss 0.303 | val acc 0.848 | entropy 0.20 | 369s
+epoch  25 | train acc 0.830 loss 0.295 | val acc 0.835 | entropy 0.21 | 384s
+epoch  26 | train acc 0.833 loss 0.293 | val acc 0.848 | entropy 0.20 | 400s
+epoch  27 | train acc 0.832 loss 0.292 | val acc 0.861 | entropy 0.20 | 416s
+epoch  28 | train acc 0.838 loss 0.282 | val acc 0.836 | entropy 0.18 | 431s
+epoch  29 | train acc 0.836 loss 0.284 | val acc 0.855 | entropy 0.19 | 447s
+epoch  30 | train acc 0.836 loss 0.283 | val acc 0.868 | entropy 0.18 | 463s
+{
+  "train": {
+    "acc": 0.833,
+    "acc_random_msg": 0.213,
+    "acc_fixed_msg": 0.197,
+    "topsim": 0.3277161556560164,
+    "topsim_p": 0.004975124378109453,
+    "n_unique_messages": 23,
+    "items_per_message": 16.826,
+    "alphabet_used": 12
+  },
+  "test": {
+    "acc": 0.679,
+    "acc_random_msg": 0.218,
+    "acc_fixed_msg": 0.227,
+    "topsim": 0.2987584671273829,
+    "topsim_p": 0.004975124378109453,
+    "n_unique_messages": 20,
+    "items_per_message": 5.0,
+    "alphabet_used": 12,
+    "pct_novel_messages": 1.0
+  },
+  "unigram_chimera": {
+    "acc": 0.312,
+    "acc_random_msg": 0.197,
+    "acc_fixed_msg": 0.199,
+    "topsim": 0.026148555365210668,
+    "topsim_p": 0.21890547263681592,
+    "n_unique_messages": 16,
+    "items_per_message": 6.25,
+    "alphabet_used": 11,
+    "pct_novel_messages": 0.0
+  },
+  "uniform_chimera": {
+    "acc": 0.242,
+    "acc_random_msg": 0.198,
+    "acc_fixed_msg": 0.192,
+    "topsim": 0.04458249542097232,
+    "topsim_p": 0.014925373134328358,
+    "n_unique_messages": 21,
+    "items_per_message": 4.762,
+    "alphabet_used": 11,
+    "pct_novel_messages": 0.0
+  }
+}

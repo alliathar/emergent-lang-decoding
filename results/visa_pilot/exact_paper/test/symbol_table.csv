@@ -1,0 +1,8 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,46,10,made_of_wood,1,0.6,0.12
+0,58,11,is_black,1,0.9091,0.43
+0,69,55,has_eyes,0,1.0,0.74
+0,94,24,has_eyes,1,1.0,0.26
+1,21,22,has_head,0,1.0,0.73
+1,69,43,is_silver,1,0.5349,0.23
+1,94,35,has_eyes,1,0.7429,0.26

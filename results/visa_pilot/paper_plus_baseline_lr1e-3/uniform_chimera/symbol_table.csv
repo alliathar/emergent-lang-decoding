@@ -1,0 +1,8 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,13,4,is_pyramid_shaped,1,0.5,0.03
+0,50,6,has_spire,1,0.3333,0.02
+0,56,59,has_windshield,1,0.1186,0.07
+0,93,31,has_windshield,0,1.0,0.93
+1,21,60,has_windshield,1,0.1167,0.07
+1,77,31,has_windshield,0,1.0,0.93
+1,93,9,has_plastic_head,1,0.4444,0.05

@@ -1,0 +1,146 @@
+run exact_paper on cpu
+epoch   1 | train acc 0.202 loss 1.610 | val acc 0.207 | entropy 4.60 | 19s
+epoch   2 | train acc 0.200 loss 1.610 | val acc 0.207 | entropy 4.60 | 37s
+epoch   3 | train acc 0.200 loss 1.610 | val acc 0.202 | entropy 4.60 | 55s
+epoch   4 | train acc 0.205 loss 1.610 | val acc 0.227 | entropy 4.60 | 74s
+epoch   5 | train acc 0.204 loss 1.610 | val acc 0.213 | entropy 4.60 | 94s
+epoch   6 | train acc 0.201 loss 1.611 | val acc 0.198 | entropy 4.60 | 113s
+epoch   7 | train acc 0.196 loss 1.611 | val acc 0.223 | entropy 4.60 | 132s
+epoch   8 | train acc 0.198 loss 1.611 | val acc 0.227 | entropy 4.60 | 151s
+epoch   9 | train acc 0.202 loss 1.610 | val acc 0.202 | entropy 4.60 | 174s
+epoch  10 | train acc 0.200 loss 1.611 | val acc 0.185 | entropy 4.60 | 197s
+epoch  11 | train acc 0.200 loss 1.612 | val acc 0.194 | entropy 4.60 | 217s
+epoch  12 | train acc 0.199 loss 1.611 | val acc 0.210 | entropy 4.60 | 236s
+epoch  13 | train acc 0.196 loss 1.612 | val acc 0.197 | entropy 4.60 | 253s
+epoch  14 | train acc 0.202 loss 1.611 | val acc 0.202 | entropy 4.60 | 272s
+epoch  15 | train acc 0.204 loss 1.611 | val acc 0.208 | entropy 4.60 | 290s
+epoch  16 | train acc 0.201 loss 1.611 | val acc 0.194 | entropy 4.60 | 307s
+epoch  17 | train acc 0.202 loss 1.612 | val acc 0.188 | entropy 4.60 | 325s
+epoch  18 | train acc 0.199 loss 1.613 | val acc 0.193 | entropy 4.60 | 343s
+epoch  19 | train acc 0.203 loss 1.613 | val acc 0.194 | entropy 4.60 | 361s
+epoch  20 | train acc 0.201 loss 1.616 | val acc 0.195 | entropy 4.60 | 378s
+epoch  21 | train acc 0.203 loss 1.619 | val acc 0.193 | entropy 4.60 | 396s
+epoch  22 | train acc 0.197 loss 1.619 | val acc 0.191 | entropy 4.60 | 414s
+epoch  23 | train acc 0.200 loss 1.619 | val acc 0.186 | entropy 4.60 | 431s
+epoch  24 | train acc 0.203 loss 1.619 | val acc 0.192 | entropy 4.60 | 449s
+epoch  25 | train acc 0.203 loss 1.617 | val acc 0.194 | entropy 4.60 | 467s
+epoch  26 | train acc 0.196 loss 1.618 | val acc 0.196 | entropy 4.60 | 485s
+epoch  27 | train acc 0.204 loss 1.616 | val acc 0.198 | entropy 4.60 | 503s
+epoch  28 | train acc 0.199 loss 1.615 | val acc 0.213 | entropy 4.60 | 521s
+epoch  29 | train acc 0.203 loss 1.616 | val acc 0.215 | entropy 4.60 | 539s
+epoch  30 | train acc 0.203 loss 1.615 | val acc 0.221 | entropy 4.60 | 557s
+epoch  31 | train acc 0.202 loss 1.616 | val acc 0.225 | entropy 4.60 | 575s
+epoch  32 | train acc 0.204 loss 1.613 | val acc 0.224 | entropy 4.60 | 593s
+epoch  33 | train acc 0.199 loss 1.613 | val acc 0.220 | entropy 4.60 | 611s
+epoch  34 | train acc 0.200 loss 1.614 | val acc 0.231 | entropy 4.60 | 629s
+epoch  35 | train acc 0.199 loss 1.614 | val acc 0.225 | entropy 4.60 | 646s
+epoch  36 | train acc 0.202 loss 1.616 | val acc 0.213 | entropy 4.60 | 663s
+epoch  37 | train acc 0.198 loss 1.613 | val acc 0.215 | entropy 4.60 | 681s
+epoch  38 | train acc 0.201 loss 1.613 | val acc 0.223 | entropy 4.60 | 698s
+epoch  39 | train acc 0.199 loss 1.613 | val acc 0.221 | entropy 4.60 | 716s
+epoch  40 | train acc 0.198 loss 1.612 | val acc 0.215 | entropy 4.60 | 734s
+epoch  41 | train acc 0.200 loss 1.612 | val acc 0.218 | entropy 4.60 | 751s
+epoch  42 | train acc 0.201 loss 1.611 | val acc 0.212 | entropy 4.60 | 769s
+epoch  43 | train acc 0.204 loss 1.611 | val acc 0.215 | entropy 4.60 | 787s
+epoch  44 | train acc 0.201 loss 1.611 | val acc 0.217 | entropy 4.60 | 804s
+epoch  45 | train acc 0.202 loss 1.611 | val acc 0.215 | entropy 4.60 | 822s
+epoch  46 | train acc 0.197 loss 1.612 | val acc 0.216 | entropy 4.60 | 840s
+epoch  47 | train acc 0.206 loss 1.611 | val acc 0.220 | entropy 4.60 | 857s
+epoch  48 | train acc 0.199 loss 1.613 | val acc 0.201 | entropy 4.60 | 875s
+epoch  49 | train acc 0.203 loss 1.614 | val acc 0.204 | entropy 4.60 | 893s
+epoch  50 | train acc 0.201 loss 1.616 | val acc 0.208 | entropy 4.60 | 911s
+epoch  51 | train acc 0.199 loss 1.618 | val acc 0.207 | entropy 4.60 | 926s
+epoch  52 | train acc 0.201 loss 1.615 | val acc 0.213 | entropy 4.60 | 941s
+epoch  53 | train acc 0.202 loss 1.617 | val acc 0.209 | entropy 4.60 | 958s
+epoch  54 | train acc 0.203 loss 1.620 | val acc 0.214 | entropy 4.60 | 974s
+epoch  55 | train acc 0.201 loss 1.625 | val acc 0.210 | entropy 4.60 | 991s
+epoch  56 | train acc 0.201 loss 1.631 | val acc 0.209 | entropy 4.60 | 1007s
+epoch  57 | train acc 0.201 loss 1.631 | val acc 0.210 | entropy 4.60 | 1023s
+epoch  58 | train acc 0.203 loss 1.632 | val acc 0.214 | entropy 4.60 | 1040s
+epoch  59 | train acc 0.196 loss 1.632 | val acc 0.220 | entropy 4.60 | 1056s
+epoch  60 | train acc 0.200 loss 1.628 | val acc 0.226 | entropy 4.60 | 1073s
+epoch  61 | train acc 0.201 loss 1.627 | val acc 0.224 | entropy 4.60 | 1089s
+epoch  62 | train acc 0.200 loss 1.625 | val acc 0.222 | entropy 4.60 | 1105s
+epoch  63 | train acc 0.201 loss 1.624 | val acc 0.222 | entropy 4.60 | 1122s
+epoch  64 | train acc 0.198 loss 1.622 | val acc 0.211 | entropy 4.60 | 1139s
+epoch  65 | train acc 0.202 loss 1.619 | val acc 0.210 | entropy 4.60 | 1155s
+epoch  66 | train acc 0.200 loss 1.618 | val acc 0.211 | entropy 4.60 | 1172s
+epoch  67 | train acc 0.201 loss 1.621 | val acc 0.216 | entropy 4.60 | 1188s
+epoch  68 | train acc 0.205 loss 1.619 | val acc 0.213 | entropy 4.60 | 1205s
+epoch  69 | train acc 0.204 loss 1.626 | val acc 0.216 | entropy 4.60 | 1221s
+epoch  70 | train acc 0.201 loss 1.635 | val acc 0.210 | entropy 4.60 | 1238s
+epoch  71 | train acc 0.200 loss 1.640 | val acc 0.205 | entropy 4.60 | 1499s
+epoch  72 | train acc 0.203 loss 1.651 | val acc 0.210 | entropy 4.60 | 1509s
+epoch  73 | train acc 0.202 loss 1.659 | val acc 0.207 | entropy 4.60 | 1518s
+epoch  74 | train acc 0.200 loss 1.651 | val acc 0.201 | entropy 4.60 | 1527s
+epoch  75 | train acc 0.197 loss 1.671 | val acc 0.205 | entropy 4.60 | 1537s
+epoch  76 | train acc 0.206 loss 1.701 | val acc 0.205 | entropy 4.60 | 1547s
+epoch  77 | train acc 0.202 loss 1.723 | val acc 0.205 | entropy 4.60 | 1557s
+epoch  78 | train acc 0.198 loss 1.728 | val acc 0.213 | entropy 4.60 | 1565s
+epoch  79 | train acc 0.201 loss 1.726 | val acc 0.208 | entropy 4.60 | 1574s
+epoch  80 | train acc 0.198 loss 1.699 | val acc 0.211 | entropy 4.60 | 1582s
+epoch  81 | train acc 0.198 loss 1.688 | val acc 0.209 | entropy 4.60 | 1595s
+epoch  82 | train acc 0.202 loss 1.737 | val acc 0.207 | entropy 4.60 | 1612s
+epoch  83 | train acc 0.202 loss 1.783 | val acc 0.210 | entropy 4.60 | 1629s
+epoch  84 | train acc 0.197 loss 1.813 | val acc 0.211 | entropy 4.60 | 1646s
+epoch  85 | train acc 0.198 loss 1.765 | val acc 0.203 | entropy 4.60 | 1663s
+epoch  86 | train acc 0.200 loss 1.812 | val acc 0.202 | entropy 4.60 | 1680s
+epoch  87 | train acc 0.200 loss 1.862 | val acc 0.204 | entropy 4.60 | 1696s
+epoch  88 | train acc 0.203 loss 1.993 | val acc 0.211 | entropy 4.60 | 1713s
+epoch  89 | train acc 0.204 loss 2.077 | val acc 0.216 | entropy 4.60 | 1730s
+epoch  90 | train acc 0.201 loss 2.290 | val acc 0.222 | entropy 4.60 | 1746s
+epoch  91 | train acc 0.201 loss 2.312 | val acc 0.218 | entropy 4.60 | 1764s
+epoch  92 | train acc 0.196 loss 2.396 | val acc 0.208 | entropy 4.60 | 1780s
+epoch  93 | train acc 0.201 loss 2.260 | val acc 0.209 | entropy 4.60 | 1796s
+epoch  94 | train acc 0.199 loss 2.253 | val acc 0.212 | entropy 4.60 | 1813s
+epoch  95 | train acc 0.202 loss 2.260 | val acc 0.217 | entropy 4.60 | 1830s
+epoch  96 | train acc 0.202 loss 2.585 | val acc 0.217 | entropy 4.60 | 1847s
+epoch  97 | train acc 0.202 loss 2.593 | val acc 0.216 | entropy 4.60 | 1864s
+epoch  98 | train acc 0.202 loss 2.896 | val acc 0.210 | entropy 4.60 | 1880s
+epoch  99 | train acc 0.201 loss 3.200 | val acc 0.210 | entropy 4.60 | 1897s
+epoch 100 | train acc 0.206 loss 3.117 | val acc 0.209 | entropy 4.60 | 1914s
+{
+  "train": {
+    "acc": 0.211,
+    "acc_random_msg": 0.211,
+    "acc_fixed_msg": 0.211,
+    "topsim": 0.3231589068454261,
+    "topsim_p": 0.004975124378109453,
+    "n_unique_messages": 5,
+    "items_per_message": 77.4,
+    "alphabet_used": 5
+  },
+  "test": {
+    "acc": 0.208,
+    "acc_random_msg": 0.208,
+    "acc_fixed_msg": 0.207,
+    "topsim": 0.3611002790356836,
+    "topsim_p": 0.004975124378109453,
+    "n_unique_messages": 5,
+    "items_per_message": 20.0,
+    "alphabet_used": 5,
+    "pct_novel_messages": 0.0
+  },
+  "unigram_chimera": {
+    "acc": 0.222,
+    "acc_random_msg": 0.219,
+    "acc_fixed_msg": 0.219,
+    "topsim": 0.0904855535258127,
+    "topsim_p": 0.004975124378109453,
+    "n_unique_messages": 5,
+    "items_per_message": 20.0,
+    "alphabet_used": 5,
+    "pct_novel_messages": 0.0
+  },
+  "uniform_chimera": {
+    "acc": 0.209,
+    "acc_random_msg": 0.208,
+    "acc_fixed_msg": 0.209,
+    "topsim": -0.0010494446154885022,
+    "topsim_p": 0.5572139303482587,
+    "n_unique_messages": 3,
+    "items_per_message": 33.333,
+    "alphabet_used": 3,
+    "pct_novel_messages": 0.0
+  }
+}

@@ -1,3 +1,5 @@
+# With the exact paper settings this sweep needs ~1.6M steps per run (~7 h each on a laptop CPU);
+# configs/sweep_visa_ours.yaml is the version we actually ran.
 # Study 1, paper Table 1 / Table 2: maximum message length 2, 5 and 10 on VisA, 3 seeds each.
 name: paper_visa
 base: configs/paper_visa.yaml

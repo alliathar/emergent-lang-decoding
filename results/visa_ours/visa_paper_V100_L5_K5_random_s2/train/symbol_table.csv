@@ -1,0 +1,8 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,51,383,has_stalks,0,0.953,0.9457
+0,77,4,has_stalks,1,0.75,0.0543
+1,48,1,has_trailer,1,1.0,0.0026
+1,77,386,has_trailer,0,1.0,0.9974
+2,77,387,beh_-_carries,0,1.0,1.0
+3,77,387,beh_-_carries,0,1.0,1.0
+4,77,387,beh_-_carries,0,1.0,1.0

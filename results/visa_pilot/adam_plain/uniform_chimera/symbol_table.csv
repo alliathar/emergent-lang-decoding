@@ -1,0 +1,11 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,24,7,has_hinges,1,0.4286,0.05
+0,38,3,has_tail,1,0.6667,0.05
+0,52,74,has_curly_tail,0,1.0,0.97
+0,71,1,has_case,1,1.0,0.01
+0,97,15,beh_-_slithers,1,0.1333,0.02
+1,1,3,has_tail,1,0.6667,0.05
+1,8,1,has_case,1,1.0,0.01
+1,53,65,has_hinges,0,1.0,0.95
+1,60,15,beh_-_slithers,1,0.1333,0.02
+1,77,16,has_hinges,1,0.3125,0.05

@@ -1,0 +1,4 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,29,384,has_bonnet,0,0.9922,0.9845
+0,94,3,has_bonnet,1,1.0,0.0155
+1,94,387,beh_-_carries,0,1.0,1.0

@@ -1,0 +1,12 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,1,2,has_trigger,1,1.0,0.04
+0,13,37,has_windshield,1,0.1351,0.07
+0,43,4,made_of_velvet,1,0.5,0.02
+0,65,29,has_gears,1,0.1034,0.03
+0,87,28,is_braided,1,0.1786,0.06
+1,1,9,has_beater,1,0.2222,0.02
+1,5,2,has_pockets,1,0.5,0.01
+1,13,41,has_windshield,1,0.1463,0.07
+1,26,20,has_droopy_branches,1,0.15,0.04
+1,65,25,made_of_silk,1,0.2,0.07
+1,92,3,beh_-_eats_rodents,1,0.6667,0.04

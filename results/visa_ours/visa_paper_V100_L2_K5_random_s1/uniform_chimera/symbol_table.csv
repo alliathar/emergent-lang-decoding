@@ -1,0 +1,15 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,14,1,has_4_legs,1,1.0,0.01
+0,17,2,beh_-_runs,1,1.0,0.04
+0,24,57,has_barrel,1,0.1053,0.06
+0,53,10,has_basement,1,0.2,0.02
+0,66,27,has_handlebar,1,0.1481,0.06
+0,90,3,has_blade,1,0.6667,0.04
+1,3,12,has_hands,1,0.1667,0.02
+1,24,36,has_buckle,1,0.1389,0.05
+1,44,2,has_blade,1,1.0,0.04
+1,53,5,has_pillars_(columns),1,0.6,0.03
+1,66,10,beh_-_eats_anything,1,0.2,0.02
+1,79,16,beh_-_suckles_milk,1,0.1875,0.03
+1,84,2,is_braided,1,1.0,0.06
+1,90,17,has_plastic_head,1,0.1765,0.05

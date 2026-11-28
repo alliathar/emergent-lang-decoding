@@ -1,0 +1,10 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,24,4,has_stalks,1,0.5,0.0543
+0,52,192,has_mouth,0,0.9948,0.845
+0,71,2,has_layers,1,0.5,0.0052
+0,97,189,has_mouth,1,0.3122,0.155
+1,8,2,has_layers,1,0.5,0.0052
+1,52,4,has_handle,1,1.0,0.1395
+1,53,185,has_mouth,0,0.9946,0.845
+1,60,189,has_mouth,1,0.3122,0.155
+1,77,7,has_leaves,1,0.4286,0.0646

@@ -1,0 +1,39 @@
+# Study 1 with the paper's agents and game, and the two changes we needed for training to work in
+# our compute budget (see FINDINGS.md): Adam with lr 1e-3 instead of RMSprop with lr 1e-4, and a
+# running-mean baseline. With the exact paper settings (configs/paper_visa.yaml) nothing was learned
+# in 100k steps; the paper trains for up to ~1.6M (its Figure 2), about 7 h per run on our CPU.
+dataset: visa
+n_test: 100                # paper: 363 training / 100 test concepts (we have 387 / 100, see data/visa.py)
+n_chimeras: 100
+seed: 0
+data_seed: 0
+
+# game: K = 5 candidates (20% chance), alphabet of 100 symbols, maximum message length 2 / 5 / 10
+n_candidates: 5
+vocab_size: 100
+msg_len: 2
+variable_length: true     # symbol 0 = stop; msg_len is the maximum length
+
+# agents: one-layer sigmoid MLP encoder, single-layer LSTMs, all sizes 50
+encoder: mlp
+rnn: lstm
+feature_dim: 50
+hidden_dim: 50
+
+# learning: both agents are trained with REINFORCE on a 0/1 reward, entropy bonus on each policy,
+# mini-batches of 32 (as the paper); baseline and optimizer changed as marked below
+mode: paper
+use_baseline: true        # changed: the paper does not mention a baseline
+entropy_coef: 0.01         # speaker
+listener_entropy_coef: 0.001
+optimizer: adam            # changed: the paper uses RMSprop
+lr: 0.001                  # changed: the paper uses 1e-4
+batch_size: 32
+epochs: 50                 # 50k steps
+steps_per_epoch: 1000
+
+# evaluation: training accuracy (Table 1), topsim on cosine meaning distance with a permutation test
+eval_train: true
+topsim_meaning: cosine
+n_permutations: 1000
+eval_games: 1000

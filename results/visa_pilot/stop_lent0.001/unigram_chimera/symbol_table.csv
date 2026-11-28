@@ -1,0 +1,13 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,21,7,is_orange,1,0.5714,0.15
+0,23,3,has_mouth,1,1.0,0.19
+0,35,29,is_long,1,0.4138,0.2
+0,72,6,has_mouth,1,0.6667,0.19
+0,94,55,is_white,0,0.7636,0.68
+1,21,12,has_jaws,1,0.5833,0.16
+1,35,2,made_of_wood,1,1.0,0.12
+1,38,11,is_orange,1,0.4545,0.15
+1,42,24,has_mouth,0,1.0,0.81
+1,72,10,has_mouth,1,0.7,0.19
+1,82,11,is_white,0,1.0,0.68
+1,94,30,is_long,0,0.9333,0.8

@@ -1,0 +1,12 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,24,2,has_barrel,1,0.5,0.01
+0,38,2,is_red,1,1.0,0.15
+0,52,54,has_mouth,0,1.0,0.83
+0,71,1,has_slide,1,1.0,0.01
+0,97,41,has_mouth,1,0.4146,0.17
+1,1,2,is_red,1,1.0,0.15
+1,8,1,has_slide,1,1.0,0.01
+1,52,1,has_carving,1,1.0,0.02
+1,53,51,has_mouth,0,1.0,0.83
+1,60,41,has_mouth,1,0.4146,0.17
+1,77,4,has_seeds,1,0.5,0.05

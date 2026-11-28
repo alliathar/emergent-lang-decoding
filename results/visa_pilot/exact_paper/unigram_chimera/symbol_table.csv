@@ -1,0 +1,8 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,46,38,has_head,0,0.8947,0.75
+0,58,43,has_head,1,0.3953,0.25
+0,69,12,has_lid,1,0.25,0.03
+0,94,7,is_brown,1,1.0,0.36
+1,21,46,has_head,0,0.8913,0.75
+1,69,4,made_of_cotton,1,0.5,0.06
+1,94,50,has_head,1,0.4,0.25

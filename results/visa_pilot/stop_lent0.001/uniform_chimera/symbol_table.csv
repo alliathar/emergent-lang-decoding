@@ -1,0 +1,11 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,21,1,beh_-_crawls,1,1.0,0.01
+0,35,24,is_slender,1,0.125,0.03
+0,47,3,has_tap,1,0.6667,0.03
+0,94,72,has_lining,0,1.0,0.96
+1,5,1,beh_-_crawls,1,1.0,0.01
+1,21,16,made_of_stainless_steel,1,0.1875,0.03
+1,35,2,made_of_minerals,1,1.0,0.02
+1,42,18,has_blade,1,0.1667,0.04
+1,82,5,has_antenna,1,0.2,0.01
+1,94,58,has_plastic_head,0,1.0,0.95

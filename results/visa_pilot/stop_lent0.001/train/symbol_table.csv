@@ -1,0 +1,13 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,21,94,has_wings,1,0.3723,0.0982
+0,23,1,has_gills,1,1.0,0.0258
+0,35,43,is_round,1,0.5349,0.1395
+0,47,54,is_silver,1,0.7037,0.1602
+0,72,61,has_mouth,1,0.9672,0.155
+0,94,134,has_head,0,1.0,0.7468
+1,21,156,has_eyes,0,1.0,0.7494
+1,38,69,has_wings,1,0.5072,0.0982
+1,42,38,is_round,1,0.5789,0.1395
+1,72,62,has_mouth,1,0.9677,0.155
+1,82,12,has_head,0,1.0,0.7468
+1,94,50,has_windows,1,0.5,0.0698

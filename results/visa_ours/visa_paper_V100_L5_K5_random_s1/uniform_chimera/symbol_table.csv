@@ -1,0 +1,13 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,39,53,has_decorations,0,1.0,0.95
+0,79,41,has_decorations,1,0.122,0.05
+0,87,6,has_mouthpiece,1,0.3333,0.03
+1,39,15,has_enclosure,1,0.2,0.03
+1,79,85,has_enclosure,0,1.0,0.97
+2,26,6,is_triangular,1,0.5,0.05
+2,79,59,has_decorations,0,1.0,0.95
+2,91,35,has_decorations,1,0.1143,0.05
+3,0,36,has_decorations,1,0.1389,0.05
+3,26,46,has_decorations,0,1.0,0.95
+3,91,18,has_enclosure,1,0.1667,0.03
+4,0,100,beh_-_carries,0,0.98,0.98

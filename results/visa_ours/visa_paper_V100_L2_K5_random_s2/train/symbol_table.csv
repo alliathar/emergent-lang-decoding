@@ -1,0 +1,8 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,9,1,has_tendrils,1,1.0,0.0026
+0,54,188,has_eyes,0,1.0,0.7494
+0,94,198,has_eyes,1,0.4899,0.2506
+1,9,188,has_eyes,0,1.0,0.7494
+1,42,2,is_white,1,1.0,0.3979
+1,76,196,has_eyes,1,0.4949,0.2506
+1,98,1,has_tendrils,1,1.0,0.0026

@@ -1,0 +1,310 @@
+sweep visa_ours: 3 runs
+[1/3] run visa_paper_V100_L2_K5_random_s1
+run visa_paper_V100_L2_K5_random_s1 on cpu
+epoch   1 | train acc 0.202 loss 1.622 | val acc 0.193 | entropy 4.59 | 18s
+epoch   2 | train acc 0.205 loss 2.151 | val acc 0.213 | entropy 4.55 | 37s
+epoch   3 | train acc 0.197 loss 1.995 | val acc 0.208 | entropy 4.53 | 55s
+epoch   4 | train acc 0.205 loss 1.694 | val acc 0.198 | entropy 4.57 | 73s
+epoch   5 | train acc 0.199 loss 1.780 | val acc 0.189 | entropy 4.58 | 91s
+epoch   6 | train acc 0.202 loss 1.885 | val acc 0.198 | entropy 4.50 | 109s
+epoch   7 | train acc 0.200 loss 2.383 | val acc 0.349 | entropy 4.51 | 128s
+epoch   8 | train acc 0.372 loss 3.686 | val acc 0.367 | entropy 2.85 | 146s
+epoch   9 | train acc 0.383 loss 5.089 | val acc 0.376 | entropy 2.85 | 164s
+epoch  10 | train acc 0.382 loss 5.689 | val acc 0.382 | entropy 3.27 | 182s
+epoch  11 | train acc 0.388 loss 5.137 | val acc 0.459 | entropy 3.45 | 200s
+epoch  12 | train acc 0.494 loss 3.680 | val acc 0.544 | entropy 2.72 | 218s
+epoch  13 | train acc 0.586 loss 2.568 | val acc 0.609 | entropy 2.05 | 237s
+epoch  14 | train acc 0.648 loss 2.511 | val acc 0.659 | entropy 1.72 | 255s
+epoch  15 | train acc 0.660 loss 2.461 | val acc 0.659 | entropy 1.81 | 273s
+epoch  16 | train acc 0.665 loss 2.566 | val acc 0.668 | entropy 1.96 | 292s
+epoch  17 | train acc 0.685 loss 2.461 | val acc 0.704 | entropy 2.03 | 310s
+epoch  18 | train acc 0.696 loss 2.429 | val acc 0.684 | entropy 2.09 | 324s
+epoch  19 | train acc 0.699 loss 2.481 | val acc 0.699 | entropy 2.15 | 343s
+epoch  20 | train acc 0.703 loss 2.469 | val acc 0.680 | entropy 2.23 | 362s
+epoch  21 | train acc 0.703 loss 2.525 | val acc 0.693 | entropy 2.24 | 381s
+epoch  22 | train acc 0.705 loss 2.681 | val acc 0.693 | entropy 2.13 | 400s
+epoch  23 | train acc 0.705 loss 2.715 | val acc 0.710 | entropy 2.15 | 418s
+epoch  24 | train acc 0.698 loss 2.802 | val acc 0.733 | entropy 2.10 | 437s
+epoch  25 | train acc 0.714 loss 2.332 | val acc 0.740 | entropy 2.14 | 456s
+epoch  26 | train acc 0.728 loss 2.301 | val acc 0.751 | entropy 1.99 | 476s
+epoch  27 | train acc 0.738 loss 2.040 | val acc 0.765 | entropy 2.07 | 495s
+epoch  28 | train acc 0.746 loss 1.865 | val acc 0.740 | entropy 1.90 | 514s
+epoch  29 | train acc 0.755 loss 1.838 | val acc 0.751 | entropy 1.86 | 533s
+epoch  30 | train acc 0.763 loss 1.843 | val acc 0.762 | entropy 1.71 | 552s
+epoch  31 | train acc 0.772 loss 1.712 | val acc 0.775 | entropy 1.76 | 571s
+epoch  32 | train acc 0.790 loss 1.564 | val acc 0.792 | entropy 1.74 | 590s
+epoch  33 | train acc 0.795 loss 1.518 | val acc 0.798 | entropy 1.65 | 609s
+epoch  34 | train acc 0.785 loss 1.638 | val acc 0.788 | entropy 1.66 | 627s
+epoch  35 | train acc 0.802 loss 1.429 | val acc 0.810 | entropy 1.69 | 646s
+epoch  36 | train acc 0.796 loss 1.512 | val acc 0.789 | entropy 1.75 | 664s
+epoch  37 | train acc 0.807 loss 1.422 | val acc 0.789 | entropy 1.66 | 684s
+epoch  38 | train acc 0.802 loss 1.515 | val acc 0.776 | entropy 1.62 | 703s
+epoch  39 | train acc 0.806 loss 1.498 | val acc 0.774 | entropy 1.74 | 723s
+epoch  40 | train acc 0.805 loss 1.668 | val acc 0.783 | entropy 1.71 | 742s
+epoch  41 | train acc 0.809 loss 1.530 | val acc 0.778 | entropy 1.69 | 761s
+epoch  42 | train acc 0.809 loss 1.460 | val acc 0.806 | entropy 1.70 | 781s
+epoch  43 | train acc 0.816 loss 1.381 | val acc 0.795 | entropy 1.74 | 800s
+epoch  44 | train acc 0.814 loss 1.436 | val acc 0.781 | entropy 1.75 | 819s
+epoch  45 | train acc 0.805 loss 1.653 | val acc 0.769 | entropy 1.79 | 838s
+epoch  46 | train acc 0.786 loss 2.068 | val acc 0.798 | entropy 1.80 | 857s
+epoch  47 | train acc 0.810 loss 1.634 | val acc 0.801 | entropy 1.65 | 875s
+epoch  48 | train acc 0.798 loss 2.066 | val acc 0.778 | entropy 1.73 | 894s
+epoch  49 | train acc 0.805 loss 1.971 | val acc 0.792 | entropy 1.71 | 913s
+epoch  50 | train acc 0.807 loss 1.877 | val acc 0.788 | entropy 1.75 | 932s
+{
+  "train": {
+    "acc": 0.812,
+    "acc_random_msg": 0.193,
+    "acc_fixed_msg": 0.195,
+    "topsim": 0.3021111349619677,
+    "topsim_p": 0.000999000999000999,
+    "n_unique_messages": 12,
+    "items_per_message": 32.25,
+    "alphabet_used": 9,
+    "mean_length": 1.873
+  },
+  "test": {
+    "acc": 0.731,
+    "acc_random_msg": 0.22,
+    "acc_fixed_msg": 0.202,
+    "topsim": 0.29953811869069574,
+    "topsim_p": 0.000999000999000999,
+    "n_unique_messages": 13,
+    "items_per_message": 7.692,
+    "alphabet_used": 9,
+    "mean_length": 1.87,
+    "pct_novel_messages": 2.0
+  },
+  "unigram_chimera": {
+    "acc": 0.459,
+    "acc_random_msg": 0.188,
+    "acc_fixed_msg": 0.212,
+    "topsim": 0.015067183331169551,
+    "topsim_p": 0.2597402597402597,
+    "n_unique_messages": 16,
+    "items_per_message": 6.25,
+    "alphabet_used": 12,
+    "mean_length": 1.91,
+    "pct_novel_messages": 9.0
+  },
+  "uniform_chimera": {
+    "acc": 0.262,
+    "acc_random_msg": 0.215,
+    "acc_fixed_msg": 0.185,
+    "topsim": 0.018516932294514062,
+    "topsim_p": 0.17882117882117882,
+    "n_unique_messages": 14,
+    "items_per_message": 7.143,
+    "alphabet_used": 10,
+    "mean_length": 2.0,
+    "pct_novel_messages": 13.0
+  }
+}
+[2/3] run visa_paper_V100_L5_K5_random_s1
+run visa_paper_V100_L5_K5_random_s1 on cpu
+epoch   1 | train acc 0.202 loss 1.694 | val acc 0.225 | entropy 4.59 | 28s
+epoch   2 | train acc 0.200 loss 2.539 | val acc 0.210 | entropy 4.58 | 57s
+epoch   3 | train acc 0.199 loss 1.975 | val acc 0.214 | entropy 4.51 | 85s
+epoch   4 | train acc 0.202 loss 1.909 | val acc 0.210 | entropy 4.54 | 114s
+epoch   5 | train acc 0.198 loss 2.009 | val acc 0.223 | entropy 4.57 | 142s
+epoch   6 | train acc 0.201 loss 2.349 | val acc 0.216 | entropy 4.56 | 171s
+epoch   7 | train acc 0.203 loss 3.913 | val acc 0.227 | entropy 4.54 | 200s
+epoch   8 | train acc 0.202 loss 5.152 | val acc 0.219 | entropy 4.43 | 229s
+epoch   9 | train acc 0.201 loss 6.222 | val acc 0.220 | entropy 4.23 | 258s
+epoch  10 | train acc 0.198 loss 6.035 | val acc 0.213 | entropy 4.48 | 287s
+epoch  11 | train acc 0.198 loss 5.077 | val acc 0.219 | entropy 4.51 | 316s
+epoch  12 | train acc 0.204 loss 3.433 | val acc 0.364 | entropy 4.51 | 344s
+epoch  13 | train acc 0.327 loss 3.015 | val acc 0.373 | entropy 3.44 | 373s
+epoch  14 | train acc 0.357 loss 2.881 | val acc 0.379 | entropy 3.36 | 402s
+epoch  15 | train acc 0.355 loss 2.807 | val acc 0.386 | entropy 3.22 | 430s
+epoch  16 | train acc 0.356 loss 3.363 | val acc 0.394 | entropy 3.49 | 459s
+epoch  17 | train acc 0.365 loss 5.313 | val acc 0.397 | entropy 3.52 | 488s
+epoch  18 | train acc 0.375 loss 7.940 | val acc 0.395 | entropy 3.09 | 517s
+epoch  19 | train acc 0.378 loss 9.479 | val acc 0.383 | entropy 3.36 | 546s
+epoch  20 | train acc 0.380 loss 8.211 | val acc 0.413 | entropy 3.74 | 575s
+epoch  21 | train acc 0.385 loss 9.065 | val acc 0.411 | entropy 3.99 | 604s
+epoch  22 | train acc 0.383 loss 10.436 | val acc 0.401 | entropy 4.01 | 632s
+epoch  23 | train acc 0.384 loss 9.964 | val acc 0.384 | entropy 3.94 | 661s
+epoch  24 | train acc 0.388 loss 10.228 | val acc 0.389 | entropy 3.89 | 690s
+epoch  25 | train acc 0.449 loss 10.076 | val acc 0.486 | entropy 3.78 | 718s
+epoch  26 | train acc 0.518 loss 9.246 | val acc 0.512 | entropy 3.55 | 747s
+epoch  27 | train acc 0.534 loss 8.178 | val acc 0.462 | entropy 3.30 | 776s
+epoch  28 | train acc 0.546 loss 8.120 | val acc 0.535 | entropy 3.28 | 805s
+epoch  29 | train acc 0.558 loss 8.933 | val acc 0.579 | entropy 3.33 | 833s
+epoch  30 | train acc 0.567 loss 8.838 | val acc 0.574 | entropy 3.27 | 862s
+epoch  31 | train acc 0.579 loss 8.934 | val acc 0.596 | entropy 3.13 | 891s
+epoch  32 | train acc 0.605 loss 6.565 | val acc 0.614 | entropy 3.12 | 921s
+epoch  33 | train acc 0.602 loss 5.571 | val acc 0.607 | entropy 3.07 | 950s
+epoch  34 | train acc 0.621 loss 4.545 | val acc 0.649 | entropy 2.85 | 979s
+epoch  35 | train acc 0.653 loss 4.214 | val acc 0.714 | entropy 2.68 | 1008s
+epoch  36 | train acc 0.677 loss 3.645 | val acc 0.717 | entropy 2.48 | 1036s
+epoch  37 | train acc 0.677 loss 3.459 | val acc 0.717 | entropy 2.28 | 1065s
+epoch  38 | train acc 0.708 loss 3.571 | val acc 0.722 | entropy 2.34 | 1094s
+epoch  39 | train acc 0.708 loss 3.808 | val acc 0.722 | entropy 2.34 | 1122s
+epoch  40 | train acc 0.713 loss 3.651 | val acc 0.707 | entropy 2.32 | 1151s
+epoch  41 | train acc 0.713 loss 3.979 | val acc 0.743 | entropy 2.29 | 1180s
+epoch  42 | train acc 0.726 loss 4.049 | val acc 0.715 | entropy 2.31 | 1209s
+epoch  43 | train acc 0.717 loss 4.425 | val acc 0.724 | entropy 2.41 | 1237s
+epoch  44 | train acc 0.735 loss 4.164 | val acc 0.746 | entropy 2.40 | 1266s
+epoch  45 | train acc 0.734 loss 4.543 | val acc 0.724 | entropy 2.52 | 1295s
+epoch  46 | train acc 0.704 loss 3.163 | val acc 0.684 | entropy 2.30 | 1323s
+epoch  47 | train acc 0.659 loss 2.936 | val acc 0.696 | entropy 1.86 | 1352s
+epoch  48 | train acc 0.696 loss 3.291 | val acc 0.739 | entropy 1.91 | 1381s
+epoch  49 | train acc 0.714 loss 3.462 | val acc 0.733 | entropy 2.04 | 1410s
+epoch  50 | train acc 0.724 loss 3.684 | val acc 0.743 | entropy 2.11 | 1438s
+{
+  "train": {
+    "acc": 0.764,
+    "acc_random_msg": 0.197,
+    "acc_fixed_msg": 0.203,
+    "topsim": 0.2643548875016474,
+    "topsim_p": 0.000999000999000999,
+    "n_unique_messages": 12,
+    "items_per_message": 32.25,
+    "alphabet_used": 6,
+    "mean_length": 3.101
+  },
+  "test": {
+    "acc": 0.688,
+    "acc_random_msg": 0.188,
+    "acc_fixed_msg": 0.204,
+    "topsim": 0.27772596335920274,
+    "topsim_p": 0.000999000999000999,
+    "n_unique_messages": 12,
+    "items_per_message": 8.333,
+    "alphabet_used": 6,
+    "mean_length": 3.06,
+    "pct_novel_messages": 0.0
+  },
+  "unigram_chimera": {
+    "acc": 0.418,
+    "acc_random_msg": 0.205,
+    "acc_fixed_msg": 0.187,
+    "topsim": -0.05542075222592337,
+    "topsim_p": 0.942057942057942,
+    "n_unique_messages": 12,
+    "items_per_message": 8.333,
+    "alphabet_used": 6,
+    "mean_length": 3.07,
+    "pct_novel_messages": 9.0
+  },
+  "uniform_chimera": {
+    "acc": 0.376,
+    "acc_random_msg": 0.194,
+    "acc_fixed_msg": 0.197,
+    "topsim": -0.007243373800033278,
+    "topsim_p": 0.6513486513486514,
+    "n_unique_messages": 7,
+    "items_per_message": 14.286,
+    "alphabet_used": 5,
+    "mean_length": 3.64,
+    "pct_novel_messages": 0.0
+  }
+}
+[3/3] run visa_paper_V100_L10_K5_random_s1
+run visa_paper_V100_L10_K5_random_s1 on cpu
+epoch   1 | train acc 0.202 loss 1.617 | val acc 0.198 | entropy 4.60 | 44s
+epoch   2 | train acc 0.206 loss 1.632 | val acc 0.222 | entropy 4.56 | 88s
+epoch   3 | train acc 0.199 loss 1.698 | val acc 0.203 | entropy 4.52 | 132s
+epoch   4 | train acc 0.203 loss 9.410 | val acc 0.188 | entropy 4.47 | 176s
+epoch   5 | train acc 0.200 loss 15.795 | val acc 0.189 | entropy 4.50 | 222s
+epoch   6 | train acc 0.198 loss 9.094 | val acc 0.192 | entropy 4.56 | 266s
+epoch   7 | train acc 0.199 loss 7.724 | val acc 0.196 | entropy 4.57 | 310s
+epoch   8 | train acc 0.200 loss 8.548 | val acc 0.179 | entropy 4.57 | 354s
+epoch   9 | train acc 0.203 loss 4.360 | val acc 0.198 | entropy 4.56 | 399s
+epoch  10 | train acc 0.204 loss 4.899 | val acc 0.187 | entropy 4.52 | 441s
+epoch  11 | train acc 0.199 loss 8.690 | val acc 0.194 | entropy 4.34 | 486s
+epoch  12 | train acc 0.201 loss 7.359 | val acc 0.199 | entropy 4.39 | 529s
+epoch  13 | train acc 0.202 loss 8.997 | val acc 0.207 | entropy 4.49 | 574s
+epoch  14 | train acc 0.200 loss 15.891 | val acc 0.207 | entropy 3.51 | 614s
+epoch  15 | train acc 0.200 loss 18.374 | val acc 0.207 | entropy 3.90 | 655s
+epoch  16 | train acc 0.202 loss 20.170 | val acc 0.200 | entropy 4.28 | 699s
+epoch  17 | train acc 0.198 loss 24.479 | val acc 0.202 | entropy 4.40 | 742s
+epoch  18 | train acc 0.201 loss 26.725 | val acc 0.200 | entropy 4.31 | 782s
+epoch  19 | train acc 0.203 loss 30.305 | val acc 0.205 | entropy 4.28 | 826s
+epoch  20 | train acc 0.199 loss 35.180 | val acc 0.202 | entropy 4.33 | 869s
+epoch  21 | train acc 0.195 loss 36.542 | val acc 0.196 | entropy 4.40 | 912s
+epoch  22 | train acc 0.203 loss 32.953 | val acc 0.189 | entropy 4.38 | 955s
+epoch  23 | train acc 0.204 loss 20.204 | val acc 0.207 | entropy 4.45 | 998s
+epoch  24 | train acc 0.208 loss 23.522 | val acc 0.308 | entropy 4.46 | 1041s
+epoch  25 | train acc 0.332 loss 13.850 | val acc 0.353 | entropy 3.48 | 1088s
+epoch  26 | train acc 0.342 loss 19.670 | val acc 0.338 | entropy 3.61 | 1134s
+epoch  27 | train acc 0.351 loss 17.648 | val acc 0.366 | entropy 3.80 | 1181s
+epoch  28 | train acc 0.368 loss 16.195 | val acc 0.350 | entropy 3.77 | 1227s
+epoch  29 | train acc 0.366 loss 16.184 | val acc 0.349 | entropy 3.79 | 1274s
+epoch  30 | train acc 0.369 loss 15.696 | val acc 0.356 | entropy 3.88 | 1320s
+epoch  31 | train acc 0.361 loss 15.136 | val acc 0.356 | entropy 3.93 | 1367s
+epoch  32 | train acc 0.404 loss 13.100 | val acc 0.364 | entropy 3.91 | 1404s
+epoch  33 | train acc 0.432 loss 11.523 | val acc 0.403 | entropy 3.84 | 1447s
+epoch  34 | train acc 0.428 loss 11.631 | val acc 0.418 | entropy 3.79 | 1493s
+epoch  35 | train acc 0.389 loss 14.534 | val acc 0.385 | entropy 3.62 | 1538s
+epoch  36 | train acc 0.384 loss 15.090 | val acc 0.442 | entropy 3.69 | 1584s
+epoch  37 | train acc 0.419 loss 13.256 | val acc 0.341 | entropy 3.71 | 1629s
+epoch  38 | train acc 0.430 loss 12.114 | val acc 0.443 | entropy 3.57 | 1674s
+epoch  39 | train acc 0.457 loss 13.913 | val acc 0.453 | entropy 3.59 | 1719s
+epoch  40 | train acc 0.464 loss 12.730 | val acc 0.454 | entropy 3.58 | 1765s
+epoch  41 | train acc 0.458 loss 13.632 | val acc 0.476 | entropy 3.60 | 1810s
+epoch  42 | train acc 0.465 loss 15.351 | val acc 0.470 | entropy 3.58 | 1853s
+epoch  43 | train acc 0.472 loss 15.665 | val acc 0.313 | entropy 3.56 | 1895s
+epoch  44 | train acc 0.470 loss 14.839 | val acc 0.470 | entropy 3.69 | 1937s
+epoch  45 | train acc 0.477 loss 14.668 | val acc 0.486 | entropy 3.69 | 1980s
+epoch  46 | train acc 0.479 loss 15.449 | val acc 0.472 | entropy 3.70 | 2021s
+epoch  47 | train acc 0.484 loss 15.427 | val acc 0.478 | entropy 3.79 | 2063s
+epoch  48 | train acc 0.487 loss 14.703 | val acc 0.502 | entropy 3.75 | 2105s
+epoch  49 | train acc 0.492 loss 16.801 | val acc 0.515 | entropy 3.76 | 2147s
+epoch  50 | train acc 0.505 loss 18.169 | val acc 0.542 | entropy 3.71 | 2189s
+{
+  "train": {
+    "acc": 0.497,
+    "acc_random_msg": 0.168,
+    "acc_fixed_msg": 0.2,
+    "topsim": 0.14674984364289387,
+    "topsim_p": 0.000999000999000999,
+    "n_unique_messages": 19,
+    "items_per_message": 20.368,
+    "alphabet_used": 16,
+    "mean_length": 6.437
+  },
+  "test": {
+    "acc": 0.485,
+    "acc_random_msg": 0.188,
+    "acc_fixed_msg": 0.209,
+    "topsim": 0.12731877934693936,
+    "topsim_p": 0.000999000999000999,
+    "n_unique_messages": 17,
+    "items_per_message": 5.882,
+    "alphabet_used": 17,
+    "mean_length": 6.99,
+    "pct_novel_messages": 8.0
+  },
+  "unigram_chimera": {
+    "acc": 0.355,
+    "acc_random_msg": 0.223,
+    "acc_fixed_msg": 0.198,
+    "topsim": 0.03235806205469289,
+    "topsim_p": 0.06893106893106893,
+    "n_unique_messages": 28,
+    "items_per_message": 3.571,
+    "alphabet_used": 20,
+    "mean_length": 6.92,
+    "pct_novel_messages": 22.0
+  },
+  "uniform_chimera": {
+    "acc": 0.273,
+    "acc_random_msg": 0.202,
+    "acc_fixed_msg": 0.215,
+    "topsim": 0.004779041171049206,
+    "topsim_p": 0.4065934065934066,
+    "n_unique_messages": 17,
+    "items_per_message": 5.882,
+    "alphabet_used": 16,
+    "mean_length": 9.09,
+    "pct_novel_messages": 10.0
+  }
+}
+dataset  hard_distractors  mode  msg_len  n_candidates  no_comm  vocab_size  n_seeds  train_acc_mean  train_acc_std  train_acc_random_msg_mean  train_acc_random_msg_std  train_acc_fixed_msg_mean  train_acc_fixed_msg_std  train_topsim_mean  train_topsim_std  train_topsim_p_mean  train_topsim_p_std  train_n_unique_messages_mean  train_n_unique_messages_std  train_items_per_message_mean  train_items_per_message_std  train_alphabet_used_mean  train_alphabet_used_std  train_mean_length_mean  train_mean_length_std  test_acc_mean  test_acc_std  test_acc_random_msg_mean  test_acc_random_msg_std  test_acc_fixed_msg_mean  test_acc_fixed_msg_std  test_topsim_mean  test_topsim_std  test_topsim_p_mean  test_topsim_p_std  test_n_unique_messages_mean  test_n_unique_messages_std  test_items_per_message_mean  test_items_per_message_std  test_alphabet_used_mean  test_alphabet_used_std  test_mean_length_mean  test_mean_length_std  test_pct_novel_messages_mean  test_pct_novel_messages_std  unigram_chimera_acc_mean  unigram_chimera_acc_std  unigram_chimera_acc_random_msg_mean  unigram_chimera_acc_random_msg_std  unigram_chimera_acc_fixed_msg_mean  unigram_chimera_acc_fixed_msg_std  unigram_chimera_topsim_mean  unigram_chimera_topsim_std  unigram_chimera_topsim_p_mean  unigram_chimera_topsim_p_std  unigram_chimera_n_unique_messages_mean  unigram_chimera_n_unique_messages_std  unigram_chimera_items_per_message_mean  unigram_chimera_items_per_message_std  unigram_chimera_alphabet_used_mean  unigram_chimera_alphabet_used_std  unigram_chimera_mean_length_mean  unigram_chimera_mean_length_std  unigram_chimera_pct_novel_messages_mean  unigram_chimera_pct_novel_messages_std  uniform_chimera_acc_mean  uniform_chimera_acc_std  uniform_chimera_acc_random_msg_mean  uniform_chimera_acc_random_msg_std  uniform_chimera_acc_fixed_msg_mean  uniform_chimera_acc_fixed_msg_std  uniform_chimera_topsim_mean  uniform_chimera_topsim_std  uniform_chimera_topsim_p_mean  uniform_chimera_topsim_p_std  uniform_chimera_n_unique_messages_mean  uniform_chimera_n_unique_messages_std  uniform_chimera_items_per_message_mean  uniform_chimera_items_per_message_std  uniform_chimera_alphabet_used_mean  uniform_chimera_alphabet_used_std  uniform_chimera_mean_length_mean  uniform_chimera_mean_length_std  uniform_chimera_pct_novel_messages_mean  uniform_chimera_pct_novel_messages_std  train_time_sec_mean  train_time_sec_std
+   visa             False paper        2             5    False         100        1           0.812            NaN                      0.193                       NaN                     0.195                      NaN             0.3021               NaN                0.001                 NaN                          12.0                          NaN                        32.250                          NaN                       9.0                      NaN                   1.873                    NaN          0.731           NaN                     0.220                      NaN                    0.202                     NaN            0.2995              NaN               0.001                NaN                         13.0                         NaN                        7.692                         NaN                      9.0                     NaN                   1.87                   NaN                           2.0                          NaN                     0.459                      NaN                                0.188                                 NaN                               0.212                                NaN                       0.0151                         NaN                         0.2597                           NaN                                    16.0                                    NaN                                   6.250                                    NaN                                12.0                                NaN                              1.91                              NaN                                      9.0                                     NaN                     0.262                      NaN                                0.215                                 NaN                               0.185                                NaN                       0.0185                         NaN                         0.1788                           NaN                                    14.0                                    NaN                                   7.143                                    NaN                                10.0                                NaN                              2.00                              NaN                                     13.0                                     NaN                936.8                 NaN
+   visa             False paper        5             5    False         100        1           0.764            NaN                      0.197                       NaN                     0.203                      NaN             0.2644               NaN                0.001                 NaN                          12.0                          NaN                        32.250                          NaN                       6.0                      NaN                   3.101                    NaN          0.688           NaN                     0.188                      NaN                    0.204                     NaN            0.2777              NaN               0.001                NaN                         12.0                         NaN                        8.333                         NaN                      6.0                     NaN                   3.06                   NaN                           0.0                          NaN                     0.418                      NaN                                0.205                                 NaN                               0.187                                NaN                      -0.0554                         NaN                         0.9421                           NaN                                    12.0                                    NaN                                   8.333                                    NaN                                 6.0                                NaN                              3.07                              NaN                                      9.0                                     NaN                     0.376                      NaN                                0.194                                 NaN                               0.197                                NaN                      -0.0072                         NaN                         0.6513                           NaN                                     7.0                                    NaN                                  14.286                                    NaN                                 5.0                                NaN                              3.64                              NaN                                      0.0                                     NaN               1438.2                 NaN
+   visa             False paper       10             5    False         100        1           0.497            NaN                      0.168                       NaN                     0.200                      NaN             0.1467               NaN                0.001                 NaN                          19.0                          NaN                        20.368                          NaN                      16.0                      NaN                   6.437                    NaN          0.485           NaN                     0.188                      NaN                    0.209                     NaN            0.1273              NaN               0.001                NaN                         17.0                         NaN                        5.882                         NaN                     17.0                     NaN                   6.99                   NaN                           8.0                          NaN                     0.355                      NaN                                0.223                                 NaN                               0.198                                NaN                       0.0324                         NaN                         0.0689                           NaN                                    28.0                                    NaN                                   3.571                                    NaN                                20.0                                NaN                              6.92                              NaN                                     22.0                                     NaN                     0.273                      NaN                                0.202                                 NaN                               0.215                                NaN                       0.0048                         NaN                         0.4066                           NaN                                    17.0                                    NaN                                   5.882                                    NaN                                16.0                                NaN                              9.09                              NaN                                     10.0                                     NaN               2189.3                 NaN
+
+wrote C:\Users\Ali\Desktop\AI Course Project\results\summaries\visa_ours.csv and visa_ours_agg.csv

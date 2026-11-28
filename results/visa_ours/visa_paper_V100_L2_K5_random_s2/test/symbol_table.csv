@@ -1,0 +1,5 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,54,52,has_eyes,0,1.0,0.74
+0,94,48,has_eyes,1,0.5417,0.26
+1,9,52,has_eyes,0,1.0,0.74
+1,76,48,has_eyes,1,0.5417,0.26

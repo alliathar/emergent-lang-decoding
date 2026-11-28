@@ -1,0 +1,8 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,13,98,has_2_legs,1,0.3469,0.0904
+0,50,39,is_white,0,0.8718,0.6021
+0,56,187,has_mouth,1,0.2995,0.155
+0,93,63,has_feet,0,1.0,0.8088
+1,21,192,has_mouth,1,0.2917,0.155
+1,77,62,has_feet,0,1.0,0.8088
+1,93,133,is_small,1,0.3308,0.1628

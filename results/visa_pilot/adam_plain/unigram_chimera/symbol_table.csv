@@ -1,0 +1,11 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,24,5,is_shiny,1,0.6,0.1
+0,38,2,has_valves,1,0.5,0.02
+0,52,49,is_black,1,0.449,0.33
+0,71,1,has_filling,1,1.0,0.01
+0,97,43,has_fur,1,0.2558,0.14
+1,1,2,has_valves,1,0.5,0.02
+1,8,1,has_filling,1,1.0,0.01
+1,53,39,is_black,1,0.5128,0.33
+1,60,43,has_fur,1,0.2558,0.14
+1,77,15,is_long,0,0.9333,0.8

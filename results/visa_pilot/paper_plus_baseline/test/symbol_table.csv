@@ -1,0 +1,3 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,29,100,beh_-_carries,0,0.99,0.99
+1,94,100,beh_-_carries,0,0.99,0.99

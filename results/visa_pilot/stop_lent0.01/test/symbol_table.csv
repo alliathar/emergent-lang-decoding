@@ -1,0 +1,15 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,1,16,is_silver,1,0.875,0.23
+0,13,8,is_black,0,1.0,0.57
+0,43,1,is_braided,1,1.0,0.01
+0,65,29,is_black,0,0.8621,0.57
+0,87,24,made_of_different_fabrics,1,0.3333,0.08
+0,89,22,has_feet,1,0.9545,0.21
+1,1,29,is_silver,1,0.6552,0.23
+1,5,2,is_braided,1,0.5,0.01
+1,13,8,is_black,0,1.0,0.57
+1,26,15,is_green,1,0.5333,0.15
+1,65,5,is_brown,1,0.8,0.45
+1,71,22,has_feet,1,0.9545,0.21
+1,87,11,has_fins,1,0.3636,0.04
+1,92,8,different_colors,1,0.625,0.27

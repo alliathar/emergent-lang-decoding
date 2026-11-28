@@ -1,0 +1,8 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,13,7,has_toes,1,0.5714,0.1
+0,50,8,has_long_neck,1,0.375,0.05
+0,56,61,has_mouth,1,0.2787,0.19
+0,93,24,has_neck,0,0.9167,0.77
+1,21,62,has_mouth,1,0.2742,0.19
+1,77,24,has_neck,0,0.9167,0.77
+1,93,14,is_brown,0,0.9286,0.64

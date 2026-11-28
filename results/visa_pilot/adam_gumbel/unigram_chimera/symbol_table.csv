@@ -1,0 +1,17 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,5,5,has_stalks,1,0.4,0.04
+0,45,6,made_of_metal,1,0.5,0.13
+0,57,55,made_of_metal,0,0.9636,0.87
+0,60,1,inbeh_-_drawn_by_dog,1,1.0,0.01
+0,70,3,is_tall,1,0.6667,0.06
+0,76,30,has_tail,1,0.4333,0.2
+1,0,2,is_pink,1,1.0,0.05
+1,45,1,beh_-_eats_flies,1,1.0,0.01
+1,57,32,is_white,0,0.7812,0.68
+1,59,18,is_black,1,0.6111,0.33
+1,60,1,beh_-_hunts,1,1.0,0.01
+1,70,20,has_eyes,1,0.4,0.22
+1,72,7,is_blue,1,0.4286,0.13
+1,76,13,different_shapes,1,0.2308,0.05
+1,80,3,has_feet,1,0.6667,0.18
+1,99,3,is_brown,0,1.0,0.64
