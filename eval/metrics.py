@@ -105,19 +105,35 @@ def edit_distance(a: tuple[int, ...] | np.ndarray, b: tuple[int, ...] | np.ndarr
     return prev[-1]
 
 
-def message_distances(messages: np.ndarray) -> np.ndarray:
+def strip_stop(message: np.ndarray, stop: int | None) -> np.ndarray:
+    """The symbols before the first stop symbol (the whole message when stop is None)."""
+    if stop is None:
+        return message
+    hits = np.flatnonzero(message == stop)
+    return message[: hits[0]] if len(hits) else message
+
+
+def message_lengths(messages: np.ndarray, stop: int | None) -> np.ndarray:
+    """Number of symbols before the stop symbol, per message."""
+    return np.array([len(strip_stop(m, stop)) for m in messages])
+
+
+def message_distances(messages: np.ndarray, stop: int | None = None) -> np.ndarray:
     """Condensed (pdist-style) edit distances between all pairs of messages.
 
     Many images share a message, so we compute edit distance once per pair of
     *unique* messages and then look it up, which is far faster than doing every pair.
+    With `stop`, each message is compared only up to its stop symbol, so the padding
+    after it does not count.
     """
     unique, inverse = np.unique(messages, axis=0, return_inverse=True)
     inverse = inverse.reshape(-1)
     n_u = len(unique)
+    stripped = [strip_stop(u, stop) for u in unique]
     table = np.zeros((n_u, n_u))
     for i in range(n_u):
         for j in range(i + 1, n_u):
-            table[i, j] = table[j, i] = edit_distance(unique[i], unique[j])
+            table[i, j] = table[j, i] = edit_distance(stripped[i], stripped[j])
     rows, cols = np.triu_indices(len(messages), k=1)
     return table[inverse[rows], inverse[cols]]
 
@@ -126,7 +142,7 @@ MEANING_METRICS = ("hamming", "cosine")
 
 
 def _topsim_inputs(
-    attrs: np.ndarray, messages: np.ndarray, max_items: int, seed: int, meaning: str
+    attrs: np.ndarray, messages: np.ndarray, max_items: int, seed: int, meaning: str, stop: int | None
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(meaning distances, message distances, the messages used), all over the same item pairs."""
     if meaning not in MEANING_METRICS:
@@ -134,11 +150,12 @@ def _topsim_inputs(
     if len(attrs) > max_items:
         idx = np.random.default_rng(seed).choice(len(attrs), size=max_items, replace=False)
         attrs, messages = attrs[idx], messages[idx]
-    return pdist(attrs.astype(float), metric=meaning), message_distances(messages), messages
+    return pdist(attrs.astype(float), metric=meaning), message_distances(messages, stop), messages
 
 
 def topographic_similarity(
-    attrs: np.ndarray, messages: np.ndarray, max_items: int = 1000, seed: int = 0, meaning: str = "hamming"
+    attrs: np.ndarray, messages: np.ndarray, max_items: int = 1000, seed: int = 0, meaning: str = "hamming",
+    stop: int | None = None,
 ) -> float:
     """Spearman correlation between meaning distance and message distance (edit).
 
@@ -151,7 +168,7 @@ def topographic_similarity(
     structured, compositional-looking language. 0 means message similarity tells you
     nothing about item similarity. Returns 0.0 when either distance is constant.
     """
-    meaning_dist, msg_dist, _ = _topsim_inputs(attrs, messages, max_items, seed, meaning)
+    meaning_dist, msg_dist, _ = _topsim_inputs(attrs, messages, max_items, seed, meaning, stop)
     if np.ptp(meaning_dist) == 0 or np.ptp(msg_dist) == 0:
         return 0.0
     return float(spearmanr(meaning_dist, msg_dist).statistic)
@@ -159,7 +176,7 @@ def topographic_similarity(
 
 def topsim_permutation_pvalue(
     attrs: np.ndarray, messages: np.ndarray, n_permutations: int = 1000, max_items: int = 1000,
-    seed: int = 0, meaning: str = "hamming",
+    seed: int = 0, meaning: str = "hamming", stop: int | None = None,
 ) -> float:
     """p-value of topsim against shuffling which message goes with which item.
 
@@ -167,7 +184,7 @@ def topsim_permutation_pvalue(
     items at random and count how often the shuffled topsim reaches the real one.
     Returns (1 + #{shuffled >= real}) / (1 + n_permutations).
     """
-    meaning_dist, msg_dist, used = _topsim_inputs(attrs, messages, max_items, seed, meaning)
+    meaning_dist, msg_dist, used = _topsim_inputs(attrs, messages, max_items, seed, meaning, stop)
     if np.ptp(meaning_dist) == 0 or np.ptp(msg_dist) == 0:
         return 1.0
     # Spearman = Pearson correlation of ranks; rank the meaning distances once.
@@ -189,12 +206,16 @@ def topsim_permutation_pvalue(
     return (1 + hits) / (1 + n_permutations)
 
 
-def lexicon_stats(messages: np.ndarray, reference: np.ndarray | None = None) -> dict[str, float]:
+def lexicon_stats(
+    messages: np.ndarray, reference: np.ndarray | None = None, stop: int | None = None
+) -> dict[str, float]:
     """How the speaker uses its vocabulary on these items.
 
     n_unique_messages:    lexicon size (distinct messages).
     items_per_message:    ambiguity, the average number of items sharing a message.
-    alphabet_used:        distinct symbols used anywhere (paper Table 1, "alphabet size").
+    alphabet_used:        distinct symbols used anywhere (paper Table 1, "alphabet size"); with
+                          `stop`, the stop symbol and padding are not counted.
+    mean_length:          with `stop`: average number of symbols before the stop symbol.
     pct_novel_messages:   with `reference` (the training items' messages): the percentage of
                           these items whose message never occurred in training (paper Table 2).
     """
@@ -204,6 +225,10 @@ def lexicon_stats(messages: np.ndarray, reference: np.ndarray | None = None) -> 
         "items_per_message": round(len(messages) / len(unique), 3),
         "alphabet_used": int(len(np.unique(messages))),
     }
+    if stop is not None:
+        spoken = [strip_stop(m, stop) for m in messages]
+        stats["alphabet_used"] = int(len(set(np.concatenate(spoken).tolist())) if spoken else 0)
+        stats["mean_length"] = round(float(np.mean([len(m) for m in spoken])), 3)
     if reference is not None:
         seen = {tuple(m) for m in reference}
         stats["pct_novel_messages"] = round(100 * float(np.mean([tuple(m) not in seen for m in messages])), 2)

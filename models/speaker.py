@@ -26,6 +26,10 @@ from torch.distributions import Categorical
 from models.vision import build_encoder
 
 MODES = ("gumbel", "reinforce", "paper")
+# With variable_length, symbol 0 means "end of message" (the paper's stop symbol): the speaker may
+# stop before msg_len, and every position after the stop is padded with 0. The alphabet of
+# vocab_size symbols includes it.
+STOP = 0
 RNNS = ("gru", "lstm")
 
 
@@ -33,11 +37,12 @@ RNNS = ("gru", "lstm")
 class Message:
     """What the speaker produced for a batch.
 
-    symbols:   (B, L) integer symbols in [0, V).
+    symbols:   (B, L) integer symbols in [0, V). With variable_length, padded with STOP after the stop.
     onehots:   (B, L, V) one-hot symbols. In gumbel training mode these carry
                straight-through gradients; otherwise they are constants.
     log_probs: (B,) log-probability of the whole message (sum over positions), for REINFORCE.
-    entropy:   (B,) mean per-position entropy of the speaker's distribution.
+    entropy:   (B,) mean per-position entropy of the speaker's distribution (over the positions
+               actually spoken, up to and including the stop symbol).
     """
 
     symbols: torch.Tensor
@@ -80,6 +85,7 @@ class Speaker(nn.Module):
         rnn: str = "gru",
         encoder: str = "small",
         input_shape: tuple[int, ...] = (3, 64, 64),
+        variable_length: bool = False,
     ) -> None:
         super().__init__()
         if mode not in MODES:
@@ -88,6 +94,7 @@ class Speaker(nn.Module):
             raise ValueError(f"rnn must be one of {RNNS}, got {rnn!r}")
         self.vocab_size, self.msg_len = vocab_size, msg_len
         self.mode, self.temperature, self.rnn = mode, temperature, rnn
+        self.variable_length = variable_length
         self.encoder = build_encoder(encoder, feature_dim, tuple(input_shape))
         self.init_hidden = nn.Linear(feature_dim, hidden_dim)
         # A linear map from one-hot to embedding, so straight-through gradients can pass through it.
@@ -105,7 +112,9 @@ class Speaker(nn.Module):
         h = torch.tanh(self.init_hidden(self.encoder(images)))
         c = torch.zeros_like(h)  # LSTM cell state (unused by the GRU)
         x = self.start.expand(images.shape[0], -1)
-        symbols, onehots, log_probs, entropies = [], [], [], []
+        symbols, onehots, log_probs, entropies, valid = [], [], [], [], []
+        alive = torch.ones(images.shape[0], dtype=torch.bool, device=h.device)  # no stop symbol yet
+        stop_onehot = F.one_hot(torch.zeros_like(alive, dtype=torch.long), self.vocab_size).float()
         for _ in range(self.msg_len):
             if self.rnn == "gru":
                 h = self.gru(x, h)
@@ -122,14 +131,24 @@ class Speaker(nn.Module):
             else:
                 sym = dist.sample()
                 onehot = F.one_hot(sym, self.vocab_size).float()
+            if self.variable_length:
+                # After the stop symbol the message is over: pad with STOP, which costs no
+                # log-probability and adds no entropy, so REINFORCE ignores those positions.
+                sym = torch.where(alive, sym, STOP)
+                onehot = torch.where(alive[:, None], onehot, stop_onehot)
+            mask = alive.float()
             symbols.append(sym)
             onehots.append(onehot)
-            log_probs.append(dist.log_prob(sym))
-            entropies.append(dist.entropy())
+            log_probs.append(dist.log_prob(sym) * mask)
+            entropies.append(dist.entropy() * mask)
+            valid.append(mask)
+            if self.variable_length:
+                alive = alive & (sym != STOP)
             x = self.symbol_embed(onehot)
+        n_valid = torch.stack(valid, dim=1).sum(dim=1)
         return Message(
             symbols=torch.stack(symbols, dim=1),
             onehots=torch.stack(onehots, dim=1),
             log_probs=torch.stack(log_probs, dim=1).sum(dim=1),
-            entropy=torch.stack(entropies, dim=1).mean(dim=1),
+            entropy=torch.stack(entropies, dim=1).sum(dim=1) / n_valid,
         )

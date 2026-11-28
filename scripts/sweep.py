@@ -39,7 +39,7 @@ import train  # noqa: E402
 # Keys already encoded in train.default_run_name; any other varied key is appended to the name.
 NAMED_KEYS = {"dataset", "mode", "vocab_size", "msg_len", "n_candidates", "hard_distractors", "seed", "no_comm"}
 METRIC_COLUMNS = ["acc", "acc_random_msg", "acc_fixed_msg", "topsim", "topsim_p", "n_unique_messages",
-                  "items_per_message", "alphabet_used", "pct_novel_messages"]
+                  "items_per_message", "alphabet_used", "mean_length", "pct_novel_messages"]
 
 
 def expand(sweep: dict[str, Any]) -> list[dict[str, Any]]:

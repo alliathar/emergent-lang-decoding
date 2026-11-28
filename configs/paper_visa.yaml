@@ -11,6 +11,7 @@ data_seed: 0
 n_candidates: 5
 vocab_size: 100
 msg_len: 2
+variable_length: true     # symbol 0 = stop; msg_len is the maximum length
 
 # agents: one-layer sigmoid MLP encoder, single-layer LSTMs, all sizes 50
 encoder: mlp

@@ -133,3 +133,41 @@ def test_visa_smoke_run():
     out = train.PROJECT_ROOT / config["results_dir"] / config["run_name"]
     assert (out / "test" / "examples.csv").exists() and not (out / "test" / "examples.png").exists()
     shutil.rmtree(train.PROJECT_ROOT / config["results_dir"], ignore_errors=True)
+
+
+# --- stop symbol (variable-length messages) ------------------------------------
+
+@pytest.mark.parametrize("mode", ["paper", "gumbel"])
+def test_messages_are_padded_after_the_stop_symbol(mode):
+    torch.manual_seed(0)
+    speaker = Speaker(vocab_size=3, msg_len=8, feature_dim=16, hidden_dim=16, mode=mode,
+                      encoder="mlp", input_shape=(10,), variable_length=True).train()
+    msg = speaker(torch.rand(200, 10))
+    sym = msg.symbols
+    stopped = (sym == 0).cumsum(dim=1) > 0  # at or after the first stop
+    assert stopped[:, -1].any() and (~stopped[:, 0]).any()  # with 3 symbols, some stop early, some don't
+    assert (sym[stopped] == 0).all()  # everything after a stop is the stop symbol
+    assert torch.isfinite(msg.log_probs).all() and torch.isfinite(msg.entropy).all()
+    # A message that stops at once has one spoken position, so its log-prob is a single log p(stop).
+    first_stop = sym[:, 0] == 0
+    assert (msg.log_probs[first_stop] < 0).all() and (msg.log_probs[first_stop] > np.log(1e-6)).all()
+
+
+def test_listener_ignores_padding_after_stop():
+    torch.manual_seed(0)
+    listener = Listener(vocab_size=5, feature_dim=8, hidden_dim=8, encoder="mlp", input_shape=(4,),
+                        variable_length=True).eval()
+    onehot = lambda seq: torch.nn.functional.one_hot(torch.tensor([seq]), 5).float()
+    a = listener.encode_message(onehot([3, 0, 0, 0]))
+    b = listener.encode_message(onehot([3, 0, 4, 2]))  # same message, different junk after the stop
+    c = listener.encode_message(onehot([3, 1, 0, 0]))
+    assert torch.allclose(a, b) and not torch.allclose(a, c)
+
+
+def test_metrics_compare_messages_up_to_the_stop():
+    messages = np.array([[5, 0, 0], [5, 7, 0], [5, 7, 2]])
+    assert metrics.strip_stop(messages[0], 0).tolist() == [5]
+    # 5 vs 5-7: 1 edit, 5 vs 5-7-2: 2 edits, 5-7 vs 5-7-2: 1 edit
+    assert metrics.message_distances(messages, stop=0).tolist() == [1, 2, 1]
+    stats = metrics.lexicon_stats(messages, stop=0)
+    assert stats["alphabet_used"] == 3 and stats["mean_length"] == 2.0

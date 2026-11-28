@@ -28,7 +28,7 @@ from data import shapes, shapes3d, visa
 from data.shapes import ShapeSplit, cross_split
 from eval import metrics, plots
 from models.listener import Listener
-from models.speaker import Speaker
+from models.speaker import STOP, Speaker
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 # Keys of final.json that can hold per-split metrics. heldout_vs_test has accuracy metrics only;
@@ -58,7 +58,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "n_candidates": 4,         # K
     "hard_distractors": False, # distractors share >= 2 attributes with the target
     "vocab_size": 10,          # V
-    "msg_len": 3,              # L
+    "msg_len": 3,              # L (the maximum length, with variable_length)
+    "variable_length": False,  # True: symbol 0 is a stop symbol and messages can end early (the paper's)
     "no_comm": False,          # baseline: the listener only ever gets one constant message
     # model
     "encoder": "small",        # small (Level 1 CNN) | paper (8-layer CNN of the paper) | mlp (visa)
@@ -246,9 +247,10 @@ def _advantage(
 
 def build_agents(config: dict[str, Any], input_shape: tuple[int, ...]) -> tuple[Speaker, Listener]:
     speaker = Speaker(config["vocab_size"], config["msg_len"], config["feature_dim"], config["hidden_dim"],
-                      config["mode"], config["temperature"], config["rnn"], config["encoder"], input_shape)
+                      config["mode"], config["temperature"], config["rnn"], config["encoder"], input_shape,
+                      config["variable_length"])
     listener = Listener(config["vocab_size"], config["feature_dim"], config["hidden_dim"], config["rnn"],
-                        config["encoder"], input_shape)
+                        config["encoder"], input_shape, config["variable_length"])
     return speaker, listener
 
 
@@ -341,12 +343,14 @@ def evaluate_split(
     result: dict[str, float] = evaluate_accuracy(speaker, listener, split, config)
 
     messages = split_messages(speaker, split, config)
+    stop = STOP if config["variable_length"] else None
     result["topsim"] = metrics.topographic_similarity(split.attrs, messages, seed=config["data_seed"],
-                                                      meaning=config["topsim_meaning"])
+                                                      meaning=config["topsim_meaning"], stop=stop)
     if config["n_permutations"] > 0:
         result["topsim_p"] = metrics.topsim_permutation_pvalue(
-            split.attrs, messages, config["n_permutations"], seed=config["data_seed"], meaning=config["topsim_meaning"])
-    result.update(metrics.lexicon_stats(messages, train_messages))
+            split.attrs, messages, config["n_permutations"], seed=config["data_seed"],
+            meaning=config["topsim_meaning"], stop=stop)
+    result.update(metrics.lexicon_stats(messages, train_messages, stop=stop))
 
     plot = len(split.attributes) <= MAX_PLOT_ATTRIBUTES
     mi = metrics.symbol_attribute_mi(messages, split.attrs, split.attributes)
