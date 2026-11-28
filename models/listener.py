@@ -1,7 +1,7 @@
 """The listener: reads the message, looks at K candidates, and scores each one.
 
-Message -> embeddings -> GRU -> one "meaning" vector m.
-Each candidate image -> its own CNN -> vector c_k.
+Message -> embeddings -> GRU or LSTM -> one "meaning" vector m.
+Each candidate (image or attribute vector) -> the listener's own encoder -> vector c_k.
 Score_k = m . c_k, and a softmax over the K scores gives the choice.
 The dot product means the listener must learn to put the message and the
 matching image close together in the same vector space.
@@ -12,25 +12,37 @@ from __future__ import annotations
 import torch
 from torch import nn
 
-from models.vision import VisionEncoder
+from models.vision import build_encoder
 
 
 class Listener(nn.Module):
-    def __init__(self, vocab_size: int = 10, feature_dim: int = 128, hidden_dim: int = 128) -> None:
+    def __init__(
+        self,
+        vocab_size: int = 10,
+        feature_dim: int = 128,
+        hidden_dim: int = 128,
+        rnn: str = "gru",
+        encoder: str = "small",
+        input_shape: tuple[int, ...] = (3, 64, 64),
+    ) -> None:
         super().__init__()
-        self.encoder = VisionEncoder(out_dim=feature_dim)
+        if rnn not in ("gru", "lstm"):
+            raise ValueError(f"rnn must be 'gru' or 'lstm', got {rnn!r}")
+        self.encoder = build_encoder(encoder, feature_dim, tuple(input_shape))
         # Linear on one-hots (instead of nn.Embedding on integers) so gradients reach the speaker.
         self.symbol_embed = nn.Linear(vocab_size, hidden_dim, bias=False)
-        self.gru = nn.GRU(hidden_dim, hidden_dim, batch_first=True)
+        rnn_class = nn.GRU if rnn == "gru" else nn.LSTM
+        self.rnn = rnn_class(hidden_dim, hidden_dim, batch_first=True)
         self.to_feature = nn.Linear(hidden_dim, feature_dim)
 
     def encode_message(self, onehots: torch.Tensor) -> torch.Tensor:
         """onehots: (B, L, V) -> (B, feature_dim)."""
-        _, h = self.gru(self.symbol_embed(onehots))
+        _, state = self.rnn(self.symbol_embed(onehots))
+        h = state[0] if isinstance(state, tuple) else state  # the LSTM returns (h, c)
         return self.to_feature(h[-1])
 
     def forward(self, onehots: torch.Tensor, candidates: torch.Tensor) -> torch.Tensor:
-        """onehots: (B, L, V); candidates: (B, K, 3, 64, 64) -> logits (B, K)."""
+        """onehots: (B, L, V); candidates: (B, K, *input_shape) -> logits (B, K)."""
         message = self.encode_message(onehots)
         images = self.encoder(candidates)
         return torch.einsum("bd,bkd->bk", message, images)

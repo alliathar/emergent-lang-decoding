@@ -1,0 +1,34 @@
+run 3dshapes_gumbel_V10_L3_K4_random_s0 on cpu
+epoch   1 | train acc 0.541 loss 0.827 | val acc 0.684 | entropy 1.16 | 33s
+epoch   2 | train acc 0.685 loss 0.491 | val acc 0.697 | entropy 0.43 | 65s
+epoch   3 | train acc 0.749 loss 0.439 | val acc 0.797 | entropy 0.54 | 98s
+epoch   4 | train acc 0.837 loss 0.300 | val acc 0.864 | entropy 0.49 | 131s
+epoch   5 | train acc 0.868 loss 0.249 | val acc 0.878 | entropy 0.46 | 162s
+epoch   6 | train acc 0.891 loss 0.207 | val acc 0.890 | entropy 0.40 | 193s
+epoch   7 | train acc 0.897 loss 0.184 | val acc 0.878 | entropy 0.35 | 222s
+epoch   8 | train acc 0.895 loss 0.191 | val acc 0.878 | entropy 0.35 | 252s
+epoch   9 | train acc 0.898 loss 0.177 | val acc 0.902 | entropy 0.33 | 282s
+epoch  10 | train acc 0.908 loss 0.160 | val acc 0.901 | entropy 0.34 | 312s
+epoch  11 | train acc 0.907 loss 0.160 | val acc 0.909 | entropy 0.32 | 341s
+epoch  12 | train acc 0.915 loss 0.152 | val acc 0.918 | entropy 0.30 | 371s
+{
+  "test": {
+    "acc": 0.909,
+    "acc_random_msg": 0.29,
+    "acc_fixed_msg": 0.263,
+    "topsim": 0.13906669077973605,
+    "n_unique_messages": 83
+  },
+  "heldout": {
+    "acc": 0.89,
+    "acc_random_msg": 0.241,
+    "acc_fixed_msg": 0.249,
+    "topsim": 0.1410016013077005,
+    "n_unique_messages": 61
+  },
+  "heldout_vs_test": {
+    "acc": 0.91,
+    "acc_random_msg": 0.274,
+    "acc_fixed_msg": 0.27
+  }
+}

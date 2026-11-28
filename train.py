@@ -23,7 +23,8 @@ import torch
 import torch.nn.functional as F
 import yaml
 
-from data.shapes import ATTRIBUTE_NAMES, ShapeSplit, attrs_to_dict, build_splits, cross_split
+from data import shapes, shapes3d
+from data.shapes import ShapeSplit, cross_split
 from eval import metrics, plots
 from models.listener import Listener
 from models.speaker import Speaker
@@ -38,13 +39,15 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "seed": 0,                 # training seed: weight init, game sampling, Gumbel noise
     "device": "auto",          # auto | cpu | cuda
     # data (data_seed is separate so every training seed sees the same images and held-out pairs)
+    "dataset": "shapes",       # shapes (Level 1, generated 2D) | 3dshapes (DeepMind 3D Shapes, see data/shapes3d.py)
+    "data_path": None,         # 3dshapes only: the .h5 file; None -> data/raw/3dshapes.h5
     "data_seed": 0,
     "n_train": 3000,
     "n_val": 500,
     "n_test": 1000,
     "n_heldout": 1000,
     "holdout_frac": 0.2,
-    "jitter": 2,
+    "jitter": 2,               # shapes only
     # game
     "n_candidates": 4,         # K
     "hard_distractors": False, # distractors share >= 2 attributes with the target
@@ -99,6 +102,8 @@ def default_run_name(config: dict[str, Any]) -> str:
     distractors = "hard" if config["hard_distractors"] else "random"
     name = (f"{config['mode']}_V{config['vocab_size']}_L{config['msg_len']}"
             f"_K{config['n_candidates']}_{distractors}_s{config['seed']}")
+    if config["dataset"] != "shapes":  # Level 1 names stay as they were
+        name = f"{config['dataset']}_{name}"
     return name + "_nocomm" if config["no_comm"] else name
 
 
@@ -113,6 +118,17 @@ def parse_args() -> dict[str, Any]:
     config_path = args.pop("config")
     overrides = {k: v for k, v in args.items() if v is not None}
     return load_config(config_path, overrides)
+
+
+def build_splits(config: dict[str, Any]) -> dict[str, ShapeSplit]:
+    """The train/val/test/heldout splits of the configured dataset."""
+    if config["dataset"] == "shapes":
+        return shapes.build_splits(config["n_train"], config["n_val"], config["n_test"], config["n_heldout"],
+                                   config["holdout_frac"], config["jitter"], config["data_seed"])
+    if config["dataset"] == "3dshapes":
+        return shapes3d.build_splits(config["n_train"], config["n_val"], config["n_test"], config["n_heldout"],
+                                     config["holdout_frac"], config["data_seed"], config["data_path"])
+    raise ValueError(f"unknown dataset {config['dataset']!r}")
 
 
 def set_seed(seed: int) -> None:
@@ -262,13 +278,14 @@ def evaluate_split(
     result["topsim"] = metrics.topographic_similarity(split.attrs, messages, seed=config["data_seed"])
     result["n_unique_messages"] = int(len(np.unique(messages, axis=0)))
 
-    mi = metrics.symbol_attribute_mi(messages, split.attrs)
+    mi = metrics.symbol_attribute_mi(messages, split.attrs, split.attributes)
     mi.columns.name = "attribute"
     mi.to_csv(split_dir / "symbol_attribute_mi.csv")
     plots.plot_heatmap(mi, split_dir / "symbol_attribute_mi.png",
                        f"{split.name}: normalised MI(position symbol; attribute)")
-    metrics.symbol_table(messages, split.attrs, config["vocab_size"]).to_csv(split_dir / "symbol_table.csv", index=False)
-    for p, table in enumerate(metrics.cooccurrence(messages, split.attrs, config["vocab_size"])):
+    metrics.symbol_table(messages, split.attrs, config["vocab_size"], split.attributes).to_csv(
+        split_dir / "symbol_table.csv", index=False)
+    for p, table in enumerate(metrics.cooccurrence(messages, split.attrs, config["vocab_size"], split.attributes)):
         table.columns.name = "attribute value"
         table.to_csv(split_dir / f"cooccurrence_pos{p}.csv")
         plots.plot_heatmap(table, split_dir / f"cooccurrence_pos{p}.png",
@@ -276,7 +293,7 @@ def evaluate_split(
 
     # Example (target image, message) pairs for the report / demo.
     n = min(config["n_examples"], len(split))
-    rows = [{"index": i, "message": message_to_str(messages[i]), **attrs_to_dict(split.attrs[i])} for i in range(n)]
+    rows = [{"index": i, "message": message_to_str(messages[i]), **split.describe(i)} for i in range(n)]
     pd.DataFrame(rows).to_csv(split_dir / "examples.csv", index=False)
     plots.plot_image_grid(split.images[:n].cpu().numpy(), [r["message"] for r in rows], split_dir / "examples.png")
     return result
@@ -291,8 +308,7 @@ def run(config: dict[str, Any]) -> dict[str, Any]:
     device = pick_device(config["device"])
     print(f"run {config['run_name']} on {device}", flush=True)
 
-    splits = build_splits(config["n_train"], config["n_val"], config["n_test"], config["n_heldout"],
-                          config["holdout_frac"], config["jitter"], config["data_seed"])
+    splits = build_splits(config)
     for split in splits.values():
         split.to(device)
 
@@ -310,7 +326,7 @@ def run(config: dict[str, Any]) -> dict[str, Any]:
         "train_time_sec": round(train_time, 1),
         "final_train_acc": float(history["train_acc"].iloc[-1]),
         "final_val_acc": float(history["val_acc"].iloc[-1]),
-        "attributes": ATTRIBUTE_NAMES,
+        "attributes": splits["train"].attribute_names,
     }
     for name in ("test", "heldout"):
         if name in splits:

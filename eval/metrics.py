@@ -16,7 +16,7 @@ import torch.nn.functional as F
 from scipy.spatial.distance import pdist
 from scipy.stats import spearmanr
 
-from data.shapes import ATTRIBUTE_NAMES, ATTRIBUTES, ShapeSplit
+from data.shapes import ATTRIBUTES, ShapeSplit
 from models.listener import Listener
 from models.speaker import Speaker
 
@@ -160,7 +160,9 @@ def mutual_information(x: np.ndarray, y: np.ndarray) -> float:
     return entropy(x) + entropy(y) - entropy(joint_ids.reshape(-1))
 
 
-def symbol_attribute_mi(messages: np.ndarray, attrs: np.ndarray) -> pd.DataFrame:
+def symbol_attribute_mi(
+    messages: np.ndarray, attrs: np.ndarray, attributes: dict[str, list[str]] = ATTRIBUTES
+) -> pd.DataFrame:
     """Normalised MI between each message position and each attribute.
 
     Value = I(symbol at position; attribute) / H(attribute), so 1.0 means the
@@ -170,18 +172,20 @@ def symbol_attribute_mi(messages: np.ndarray, attrs: np.ndarray) -> pd.DataFrame
     data = {
         name: [mutual_information(messages[:, p], attrs[:, a]) / max(entropy(attrs[:, a]), 1e-12)
                for p in range(messages.shape[1])]
-        for a, name in enumerate(ATTRIBUTE_NAMES)
+        for a, name in enumerate(attributes)
     }
     return pd.DataFrame(data, index=pd.Index([f"pos{p}" for p in range(messages.shape[1])], name="message_position"))
 
 
-def cooccurrence(messages: np.ndarray, attrs: np.ndarray, vocab_size: int) -> list[pd.DataFrame]:
+def cooccurrence(
+    messages: np.ndarray, attrs: np.ndarray, vocab_size: int, attributes: dict[str, list[str]] = ATTRIBUTES
+) -> list[pd.DataFrame]:
     """For each position: a (V symbols x all attribute values) table of P(value | symbol).
 
     Read a row as "when the speaker says this symbol here, what is the image like?".
     Rows for symbols that are never used are NaN.
     """
-    columns = [f"{name}={value}" for name, values in ATTRIBUTES.items() for value in values]
+    columns = [f"{name}={value}" for name, values in attributes.items() for value in values]
     tables = []
     for p in range(messages.shape[1]):
         table = np.full((vocab_size, len(columns)), np.nan)
@@ -190,22 +194,24 @@ def cooccurrence(messages: np.ndarray, attrs: np.ndarray, vocab_size: int) -> li
             if mask.any():
                 table[s] = np.concatenate(
                     [np.bincount(attrs[mask, a], minlength=len(values)) / mask.sum()
-                     for a, values in enumerate(ATTRIBUTES.values())]
+                     for a, values in enumerate(attributes.values())]
                 )
         tables.append(pd.DataFrame(table, columns=columns, index=pd.Index(range(vocab_size), name="symbol")))
     return tables
 
 
-def symbol_table(messages: np.ndarray, attrs: np.ndarray, vocab_size: int) -> pd.DataFrame:
+def symbol_table(
+    messages: np.ndarray, attrs: np.ndarray, vocab_size: int, attributes: dict[str, list[str]] = ATTRIBUTES
+) -> pd.DataFrame:
     """One row per (position, symbol) that is used: the attribute value it best predicts.
 
     "Best" = largest gain of P(value | symbol) over the base rate P(value), so a
     2-valued attribute like size doesn't win just because its base rate is 50%.
     """
     rows = []
-    for p, table in enumerate(cooccurrence(messages, attrs, vocab_size)):
+    for p, table in enumerate(cooccurrence(messages, attrs, vocab_size, attributes)):
         base = np.concatenate(
-            [np.bincount(attrs[:, a], minlength=len(v)) / len(attrs) for a, v in enumerate(ATTRIBUTES.values())]
+            [np.bincount(attrs[:, a], minlength=len(v)) / len(attrs) for a, v in enumerate(attributes.values())]
         )
         for s, probs in table.iterrows():
             if probs.isna().all():

@@ -1,0 +1,20 @@
+# Level 1 default game on DeepMind's 3D Shapes scenes instead of the 2D shapes.
+# Same game, models and training settings as default.yaml, so the two are directly comparable;
+# only the images change. Needs data/raw/3dshapes.h5 (see data/shapes3d.py).
+seed: 0
+data_seed: 0
+dataset: 3dshapes
+n_train: 20000
+n_val: 1000
+n_test: 2000
+n_heldout: 2000
+mode: gumbel
+vocab_size: 10
+msg_len: 3
+n_candidates: 4
+hard_distractors: false
+temperature: 2.0
+epochs: 12
+steps_per_epoch: 100
+batch_size: 128
+lr: 0.001

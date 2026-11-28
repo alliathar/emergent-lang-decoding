@@ -37,7 +37,7 @@ sys.path.insert(0, str(PROJECT_ROOT))  # so `python scripts/sweep.py` can import
 import train  # noqa: E402
 
 # Keys already encoded in train.default_run_name; any other varied key is appended to the name.
-NAMED_KEYS = {"mode", "vocab_size", "msg_len", "n_candidates", "hard_distractors", "seed", "no_comm"}
+NAMED_KEYS = {"dataset", "mode", "vocab_size", "msg_len", "n_candidates", "hard_distractors", "seed", "no_comm"}
 METRIC_COLUMNS = ["acc", "acc_random_msg", "acc_fixed_msg", "topsim", "n_unique_messages"]
 
 

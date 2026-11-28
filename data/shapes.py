@@ -115,14 +115,18 @@ def all_combinations() -> list[tuple[int, ...]]:
     return list(itertools.product(*(range(len(v)) for v in ATTRIBUTES.values())))
 
 
-def choose_heldout_pairs(holdout_frac: float, seed: int) -> list[tuple[int, int]]:
+def choose_heldout_pairs(
+    holdout_frac: float, seed: int, n_shapes: int | None = None, n_colours: int | None = None
+) -> list[tuple[int, int]]:
     """Pick (shape, colour) pairs that never appear in training.
 
     We insist that every shape and every colour still appears in training with
     *some* partner; otherwise the held-out test would ask about a word the agents
-    have never had a chance to invent.
+    have never had a chance to invent. The counts default to this dataset's; other
+    datasets (data/shapes3d.py) pass their own.
     """
-    n_shapes, n_colours = len(ATTRIBUTES["shape"]), len(ATTRIBUTES["colour"])
+    n_shapes = len(ATTRIBUTES["shape"]) if n_shapes is None else n_shapes
+    n_colours = len(ATTRIBUTES["colour"]) if n_colours is None else n_colours
     pairs = [(s, c) for s in range(n_shapes) for c in range(n_colours)]
     n_hold = round(holdout_frac * len(pairs))
     if n_hold == 0:
@@ -151,10 +155,12 @@ def split_combinations(holdout_frac: float, seed: int) -> tuple[list[tuple[int, 
 
 @dataclass
 class ShapeSplit:
-    """A fixed pool of images (uint8, N x 3 x 64 x 64) and their attribute indices (N x 4).
+    """A fixed pool of images (uint8, N x 3 x 64 x 64) and their attribute indices (N x A).
 
     By default any image can be a target or a distractor. `target_idx` / `distractor_idx`
     restrict that (see `cross_split`, which uses them to mix two splits in one game).
+    `attributes` names the columns of `attrs` and their values; it defaults to this
+    file's shapes, and other datasets (data/shapes3d.py) pass their own.
     """
 
     name: str
@@ -162,16 +168,16 @@ class ShapeSplit:
     attrs: np.ndarray
     target_idx: np.ndarray | None = None
     distractor_idx: np.ndarray | None = None
+    attributes: dict[str, list[str]] = field(default_factory=lambda: ATTRIBUTES)
     combo_ids: np.ndarray = field(init=False)
-    _by_combo: dict[int, np.ndarray] = field(init=False, repr=False)
+    n_combos: int = field(init=False)
     _hard_pool: dict[int, np.ndarray] = field(init=False, repr=False)
     _distractor_ok: np.ndarray = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         # Encode each attribute vector as one integer so "same combination?" is a cheap comparison.
-        sizes = [len(v) for v in ATTRIBUTES.values()]
-        self.combo_ids = np.ravel_multi_index(self.attrs.T, sizes)
-        self._by_combo = {int(c): np.flatnonzero(self.combo_ids == c) for c in np.unique(self.combo_ids)}
+        self.combo_ids = np.ravel_multi_index(self.attrs.T, self.attr_sizes)
+        self.n_combos = len(np.unique(self.combo_ids))
         self._hard_pool = {}
         self._distractor_ok = np.ones(len(self.attrs), dtype=bool)
         if self.distractor_idx is not None:
@@ -180,6 +186,18 @@ class ShapeSplit:
 
     def __len__(self) -> int:
         return len(self.attrs)
+
+    @property
+    def attribute_names(self) -> list[str]:
+        return list(self.attributes)
+
+    @property
+    def attr_sizes(self) -> list[int]:
+        return [len(v) for v in self.attributes.values()]
+
+    def describe(self, i: int) -> dict[str, str]:
+        """Attribute values of image i by name, e.g. {"shape": "circle", "colour": "blue", ...}."""
+        return {name: values[int(v)] for (name, values), v in zip(self.attributes.items(), self.attrs[i])}
 
     def to(self, device: torch.device | str) -> "ShapeSplit":
         """Move the image tensor to `device` (the whole dataset is small enough to live there)."""
@@ -194,13 +212,16 @@ class ShapeSplit:
 
     def hard_pool(self, combo_id: int) -> np.ndarray:
         """Indices of images whose combination shares >= 2 attributes with `combo_id` (but isn't it)."""
-        if combo_id not in self._hard_pool:
-            sizes = [len(v) for v in ATTRIBUTES.values()]
-            target = np.array(np.unravel_index(combo_id, sizes))
-            shared = (self.attrs == target).sum(axis=1)
-            ok = (shared >= 2) & (self.combo_ids != combo_id) & self._distractor_ok
-            self._hard_pool[combo_id] = np.flatnonzero(ok)
-        return self._hard_pool[combo_id]
+        if combo_id in self._hard_pool:
+            return self._hard_pool[combo_id]
+        target = np.array(np.unravel_index(combo_id, self.attr_sizes))
+        shared = (self.attrs == target).sum(axis=1)
+        pool = np.flatnonzero((shared >= 2) & (self.combo_ids != combo_id) & self._distractor_ok)
+        # Cache only when combinations are few (shapes: 120). With 3D Shapes nearly every image is
+        # its own combination, and caching a pool per image would take gigabytes.
+        if self.n_combos <= 1000:
+            self._hard_pool[combo_id] = pool
+        return pool
 
     def sample_games(
         self, batch_size: int, n_candidates: int, hard: bool, rng: np.random.Generator
@@ -231,7 +252,7 @@ class ShapeSplit:
         return candidates, target_pos
 
     def _random_distractors(self, targets: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
-        if len(self._by_combo) < 2:
+        if self.n_combos < 2:
             raise ValueError(f"split {self.name!r} has a single combination; no valid distractors")
         def draw(size: int | tuple[int, int]) -> np.ndarray:
             if self.distractor_idx is None:
@@ -268,6 +289,7 @@ def cross_split(name: str, target_split: ShapeSplit, distractor_split: ShapeSpli
         attrs=np.concatenate([distractor_split.attrs, target_split.attrs]),
         target_idx=np.arange(n, n + len(target_split)),
         distractor_idx=np.arange(n),
+        attributes=target_split.attributes,
     )
 
 
