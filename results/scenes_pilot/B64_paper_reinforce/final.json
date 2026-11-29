@@ -1,0 +1,37 @@
+{
+  "run_name": "B64_paper_reinforce",
+  "chance": 0.5,
+  "train_time_sec": 850.9,
+  "final_train_acc": 0.49996875,
+  "final_val_acc": 0.515,
+  "attributes": [
+    "shape",
+    "colour",
+    "floor",
+    "x",
+    "y"
+  ],
+  "train": {
+    "acc": 0.482,
+    "acc_random_msg": 0.482,
+    "acc_fixed_msg": 0.485,
+    "topsim": 0.0,
+    "topsim_p": 1.0,
+    "n_unique_messages": 1,
+    "items_per_message": 3000.0,
+    "alphabet_used": 3,
+    "mean_length": 5.0
+  },
+  "test": {
+    "acc": 0.502,
+    "acc_random_msg": 0.502,
+    "acc_fixed_msg": 0.503,
+    "topsim": 0.0,
+    "topsim_p": 1.0,
+    "n_unique_messages": 1,
+    "items_per_message": 1000.0,
+    "alphabet_used": 3,
+    "mean_length": 5.0,
+    "pct_novel_messages": 0.0
+  }
+}

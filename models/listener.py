@@ -26,12 +26,13 @@ class Listener(nn.Module):
         encoder: str = "small",
         input_shape: tuple[int, ...] = (3, 64, 64),
         variable_length: bool = False,
+        output_sigmoid: bool = False,
     ) -> None:
         super().__init__()
         if rnn not in ("gru", "lstm"):
             raise ValueError(f"rnn must be 'gru' or 'lstm', got {rnn!r}")
         self.variable_length = variable_length
-        self.encoder = build_encoder(encoder, feature_dim, tuple(input_shape))
+        self.encoder = build_encoder(encoder, feature_dim, tuple(input_shape), output_sigmoid)
         # Linear on one-hots (instead of nn.Embedding on integers) so gradients reach the speaker.
         self.symbol_embed = nn.Linear(vocab_size, hidden_dim, bias=False)
         # Separate attribute names keep Level 1 checkpoints (which have `gru`) loadable.

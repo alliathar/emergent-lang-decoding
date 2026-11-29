@@ -90,8 +90,16 @@ def _output_side(size: int, strides: tuple[int, ...]) -> int:
     return size
 
 
-def build_encoder(kind: str, out_dim: int, input_shape: tuple[int, ...] = (3, 64, 64)) -> nn.Module:
-    """An encoder for inputs of `input_shape` (one item, no batch dimension)."""
+def build_encoder(
+    kind: str, out_dim: int, input_shape: tuple[int, ...] = (3, 64, 64), output_sigmoid: bool = False
+) -> nn.Module:
+    """An encoder for inputs of `input_shape` (one item, no batch dimension).
+
+    output_sigmoid squashes a CNN's output vector into (0, 1), like the mlp encoder's. That bounds
+    the listener's dot-product scores, which otherwise grew without limit under REINFORCE in Study 2.
+    """
+    if output_sigmoid and kind != "mlp":
+        return nn.Sequential(build_encoder(kind, out_dim, input_shape), nn.Sigmoid())
     if kind == "mlp":
         if len(input_shape) != 1:
             raise ValueError(f"the mlp encoder needs vector input, got shape {input_shape}")

@@ -1,1 +1,29 @@
 run B64_paper_gumbel on cpu
+epoch   1 | train acc 0.643 loss 0.500 | val acc 0.667 | entropy 3.81 | 284s
+epoch   2 | train acc 0.660 loss 0.479 | val acc 0.488 | entropy 3.57 | 562s
+epoch   3 | train acc 0.657 loss 0.482 | val acc 0.657 | entropy 3.47 | 829s
+{
+  "train": {
+    "acc": 0.658,
+    "acc_random_msg": 0.501,
+    "acc_fixed_msg": 0.504,
+    "topsim": 0.1411036351455143,
+    "topsim_p": 0.0196078431372549,
+    "n_unique_messages": 2,
+    "items_per_message": 1500.0,
+    "alphabet_used": 2,
+    "mean_length": 4.017
+  },
+  "test": {
+    "acc": 0.672,
+    "acc_random_msg": 0.516,
+    "acc_fixed_msg": 0.491,
+    "topsim": 0.1350841377371619,
+    "topsim_p": 0.0196078431372549,
+    "n_unique_messages": 2,
+    "items_per_message": 500.0,
+    "alphabet_used": 2,
+    "mean_length": 4.09,
+    "pct_novel_messages": 0.0
+  }
+}

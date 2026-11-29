@@ -1,0 +1,11 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,0,182,floor,olive,1.0,0.182
+0,28,818,floor,mauve,0.2665,0.218
+1,0,182,floor,olive,1.0,0.182
+1,10,818,floor,mauve,0.2665,0.218
+2,0,182,floor,olive,1.0,0.182
+2,10,818,floor,mauve,0.2665,0.218
+3,0,182,floor,olive,1.0,0.182
+3,10,818,floor,mauve,0.2665,0.218
+4,0,182,floor,olive,1.0,0.182
+4,10,818,floor,mauve,0.2665,0.218

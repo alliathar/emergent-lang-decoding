@@ -86,6 +86,7 @@ class Speaker(nn.Module):
         encoder: str = "small",
         input_shape: tuple[int, ...] = (3, 64, 64),
         variable_length: bool = False,
+        output_sigmoid: bool = False,
     ) -> None:
         super().__init__()
         if mode not in MODES:
@@ -95,7 +96,7 @@ class Speaker(nn.Module):
         self.vocab_size, self.msg_len = vocab_size, msg_len
         self.mode, self.temperature, self.rnn = mode, temperature, rnn
         self.variable_length = variable_length
-        self.encoder = build_encoder(encoder, feature_dim, tuple(input_shape))
+        self.encoder = build_encoder(encoder, feature_dim, tuple(input_shape), output_sigmoid)
         self.init_hidden = nn.Linear(feature_dim, hidden_dim)
         # A linear map from one-hot to embedding, so straight-through gradients can pass through it.
         self.symbol_embed = nn.Linear(vocab_size, hidden_dim, bias=False)

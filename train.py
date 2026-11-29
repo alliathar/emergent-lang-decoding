@@ -66,6 +66,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # model
     "encoder": "small",        # small (Level 1 CNN) | paper (8-layer CNN of the paper) | mlp (visa)
     "rnn": "gru",              # gru | lstm (the paper's)
+    "encoder_sigmoid": False,  # squash CNN outputs into (0, 1), as the mlp encoder does
     "feature_dim": 128,
     "hidden_dim": 128,
     # training
@@ -77,6 +78,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "use_baseline": True,      # reinforce / paper: subtract the baseline (False = plain REINFORCE)
     "listener_entropy_coef": 0.0,  # paper mode: entropy bonus on the listener's choice
     "optimizer": "adam",       # adam | rmsprop (the paper's)
+    "grad_clip": 0.0,          # > 0: clip the gradient norm of all parameters to this
     "lr": 0.001,
     "batch_size": 128,
     "epochs": 12,
@@ -230,6 +232,9 @@ def train_step(
 
     optimizer.zero_grad()
     loss.backward()
+    if config["grad_clip"] > 0:
+        torch.nn.utils.clip_grad_norm_([p for group in optimizer.param_groups for p in group["params"]],
+                                       config["grad_clip"])
     optimizer.step()
     stats = {
         "loss": ce.mean().item(),
@@ -254,9 +259,9 @@ def _advantage(
 def build_agents(config: dict[str, Any], input_shape: tuple[int, ...]) -> tuple[Speaker, Listener]:
     speaker = Speaker(config["vocab_size"], config["msg_len"], config["feature_dim"], config["hidden_dim"],
                       config["mode"], config["temperature"], config["rnn"], config["encoder"], input_shape,
-                      config["variable_length"])
+                      config["variable_length"], config["encoder_sigmoid"])
     listener = Listener(config["vocab_size"], config["feature_dim"], config["hidden_dim"], config["rnn"],
-                        config["encoder"], input_shape, config["variable_length"])
+                        config["encoder"], input_shape, config["variable_length"], config["encoder_sigmoid"])
     return speaker, listener
 
 
