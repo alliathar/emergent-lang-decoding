@@ -1,20 +1,26 @@
-"""Run Study 2 (configs/sweep_scenes_ours.yaml) on a Kaggle GPU notebook. See KAGGLE.md.
+"""Run Study 2 on a Kaggle GPU notebook ("GPU T4 x2"). See KAGGLE.md.
 
 Usage, from the repository folder inside the notebook:
-    python scripts/kaggle_study2.py --benchmark          # time a few steps per game first
-    python scripts/kaggle_study2.py --games A            # run games A for all 3 seeds
-    python scripts/kaggle_study2.py --games B C D
+    python scripts/kaggle_study2.py --benchmark     # time a few steps per game
+    python scripts/kaggle_study2.py --job 1         # first background job  (~7 h)
+    python scripts/kaggle_study2.py --job 2         # second background job (~5 h)
 
-It copies the rendered scenes from the attached Kaggle dataset into data/raw/cache/ (Kaggle has
-no display, so we do not render there), then runs the sweep with one process per GPU (Kaggle's
-"GPU T4 x2" gives two), splitting the seeds between them. Results go to results/scenes_ours/ and
-results/summaries/, and everything is zipped to /kaggle/working/study2_results.zip to download.
+The work is split into two jobs so each fits in one Kaggle session (12 h limit) with both GPUs busy:
+
+    job 1, GPU 0: Gumbel games B, C, D, seeds 0-2 (9 runs, ~0.75 h each)
+    job 1, GPU 1: one long REINFORCE run (game B, 150k steps, ~2.3 h), then Gumbel game A seed 0 (~4.7 h)
+    job 2, GPU 0: Gumbel game A seed 1
+    job 2, GPU 1: Gumbel game A seed 2
+
+The script copies the rendered scenes from the attached Kaggle dataset into data/raw/cache/ (Kaggle
+has no display, so we do not render there). At the end it writes the summary tables of whatever has
+finished and zips results/ to /kaggle/working/study2_results.zip, the file to download.
 """
 
 from __future__ import annotations
 
 import argparse
-import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -24,9 +30,26 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-SWEEP = "configs/sweep_scenes_ours.yaml"
+SWEEP = "configs/sweep_scenes_gumbel.yaml"
 K = {"A": 20, "B": 2, "C": 2, "D": 2}
-SEEDS = [0, 1, 2]
+
+
+def sweep(game: str, seeds: list[int]) -> list[str]:
+    return [sys.executable, "scripts/sweep.py", SWEEP, "--only", f"scene_game={game}",
+            "--seeds", *map(str, seeds)]
+
+
+# REINFORCE as in the paper (with our baseline and Adam), sigmoid-bounded CNN features (the variant
+# whose listener scores stayed bounded in the pilots), trained 10x longer than the 15k-step pilots.
+REINFORCE_LONG = [sys.executable, "train.py", "--config", "configs/scenes_ours.yaml", "--scene_game", "B",
+                  "--n_candidates", "2", "--encoder_sigmoid", "true", "--epochs", "150", "--n_permutations", "50",
+                  "--results_dir", "results/scenes_reinforce_long"]
+
+JOBS: dict[int, dict[int, list[list[str]]]] = {
+    1: {0: [sweep("B", [0, 1, 2]), sweep("C", [0, 1, 2]), sweep("D", [0, 1, 2])],
+        1: [REINFORCE_LONG, sweep("A", [0])]},
+    2: {0: [sweep("A", [1])], 1: [sweep("A", [2])]},
+}
 
 
 def find_scenes() -> None:
@@ -41,14 +64,14 @@ def find_scenes() -> None:
         sys.exit(f"{target.name} not found under /kaggle/input. Attach the dataset with it (see KAGGLE.md).")
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(hits[0], target)
-    print(f"copied {hits[0]} -> {target}")
+    print(f"copied {hits[0]} -> {target}", flush=True)
 
 
 def gpus() -> int:
     import torch
 
     n = torch.cuda.device_count()
-    print(f"GPUs: {n} {[torch.cuda.get_device_name(i) for i in range(n)]}")
+    print(f"GPUs: {n} {[torch.cuda.get_device_name(i) for i in range(n)]}", flush=True)
     if n == 0:
         sys.exit("No GPU. In the notebook: Settings -> Accelerator -> GPU T4 x2.")
     return n
@@ -57,11 +80,12 @@ def gpus() -> int:
 def benchmark() -> None:
     """Seconds per training step for each game, and the implied time for a 50k-step run."""
     import numpy as np
+    import torch
 
     import train
 
     for game, k in K.items():
-        config = train.load_config(PROJECT_ROOT / "configs" / "scenes_ours.yaml", {"scene_game": game, "n_candidates": k})
+        config = train.load_config(PROJECT_ROOT / "configs" / "scenes_gumbel.yaml", {"scene_game": game, "n_candidates": k})
         splits = train.build_splits(config)
         device = train.pick_device("auto")
         for split in splits.values():
@@ -72,58 +96,57 @@ def benchmark() -> None:
         rng, baseline = np.random.default_rng(0), None
         for i in range(60):
             if i == 10:
-                import torch
                 torch.cuda.synchronize()
                 start = time.time()
             _, baseline = train.train_step(speaker, listener, optimizer, splits["train"], config, rng, baseline)
-        import torch
         torch.cuda.synchronize()
         per_step = (time.time() - start) / 50
         hours = per_step * config["epochs"] * config["steps_per_epoch"] / 3600
-        print(f"game {game}: {per_step * 1000:.0f} ms/step -> {hours:.1f} h per run, {3 * hours:.1f} h for 3 seeds", flush=True)
+        print(f"game {game}: {per_step * 1000:.0f} ms/step -> {hours:.1f} h per run", flush=True)
 
 
-def run(games: list[str], n_gpus: int) -> None:
-    """One sweep process per GPU, each with a share of the seeds; then the combined summary."""
-    for game in games:
-        groups = [SEEDS[i::n_gpus] for i in range(n_gpus)]
-        procs = []
-        for gpu, seeds in enumerate(groups):
-            if not seeds:
-                continue
-            env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu)}
-            log = open(PROJECT_ROOT / "results" / "logs" / f"kaggle_scenes_{game}_gpu{gpu}.log", "w")
-            cmd = [sys.executable, "scripts/sweep.py", SWEEP, "--seeds", *map(str, seeds),
-                   "--only", f"scene_game={game}"]
-            print(f"game {game}, GPU {gpu}, seeds {seeds}: {' '.join(cmd)}", flush=True)
-            procs.append(subprocess.Popen(cmd, cwd=PROJECT_ROOT, env=env, stdout=log, stderr=subprocess.STDOUT))
-        for p in procs:
-            p.wait()
-        failed = [p.args for p in procs if p.returncode != 0]
-        if failed:
-            print(f"FAILED: {failed}; see results/logs/kaggle_scenes_{game}_gpu*.log", flush=True)
+def run_job(job: int, n_gpus: int) -> None:
+    """Each GPU works through its queue of commands in order; the two queues run side by side."""
+    if n_gpus < 2:
+        sys.exit("These jobs are planned for two GPUs (GPU T4 x2).")
+    logs = PROJECT_ROOT / "results" / "logs"
+    scripts = []
+    for gpu, queue in JOBS[job].items():
+        # One shell per GPU runs its commands one after another; `;` keeps going if one fails.
+        lines = [f"export CUDA_VISIBLE_DEVICES={gpu}"]
+        for i, cmd in enumerate(queue):
+            log = f"results/logs/kaggle_job{job}_gpu{gpu}_{i}.log"  # relative to the project folder
+            lines.append(f"echo {shlex.quote(f'[GPU {gpu}] start: ' + ' '.join(cmd[1:4]))}; "
+                         f"{shlex.join(cmd)} > {log} 2>&1; echo \"[GPU {gpu}] exit $?: {log}\"")
+        scripts.append("\n".join(lines))
+    procs = [subprocess.Popen(["bash", "-c", script], cwd=PROJECT_ROOT) for script in scripts]
+    while any(p.poll() is None for p in procs):
+        time.sleep(600)  # progress every 10 minutes: the last epoch line of every log
+        for log in sorted(logs.glob(f"kaggle_job{job}_gpu*.log")):
+            lines = [l for l in log.read_text(errors="ignore").splitlines() if l.startswith(("epoch", "Traceback", "["))]
+            print(f"{log.name}: {lines[-1] if lines else '(starting)'}", flush=True)
+        print(flush=True)
 
 
 def summarise_and_zip() -> None:
-    # Re-running the sweep without --seeds skips finished runs and writes the summary tables.
-    subprocess.run([sys.executable, "scripts/sweep.py", SWEEP], cwd=PROJECT_ROOT, check=False)
+    subprocess.run([sys.executable, "scripts/sweep.py", SWEEP, "--summary_only"], cwd=PROJECT_ROOT, check=False)
     out = Path("/kaggle/working/study2_results") if Path("/kaggle/working").exists() else PROJECT_ROOT / "study2_results"
     archive = shutil.make_archive(str(out), "zip", PROJECT_ROOT, "results")
-    print(f"results zipped to {archive}")
+    print(f"results zipped to {archive}", flush=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--benchmark", action="store_true")
-    parser.add_argument("--games", nargs="+", choices=sorted(K), default=[])
+    parser.add_argument("--job", type=int, choices=sorted(JOBS))
     args = parser.parse_args()
     (PROJECT_ROOT / "results" / "logs").mkdir(parents=True, exist_ok=True)
     find_scenes()
     n_gpus = gpus()
     if args.benchmark:
         benchmark()
-    if args.games:
-        run(args.games, n_gpus)
+    if args.job:
+        run_job(args.job, n_gpus)
         summarise_and_zip()
 
 

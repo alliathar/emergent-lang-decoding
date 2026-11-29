@@ -1,0 +1,38 @@
+# Study 2 with Gumbel-softmax instead of the paper's REINFORCE. On scenes, REINFORCE never left chance
+# in our pilots (game B, 15k steps; four fixes tried, see REPLICATION.md), while Gumbel reached 0.83.
+# Everything else is the paper's: 8-layer CNN, LSTMs, 124x124 images, games A-D.
+# Pick the game with --scene_game and --n_candidates, or run configs/sweep_scenes_gumbel.yaml. GPU only.
+dataset: scenes
+scene_game: A
+image_size: 124
+seed: 0
+data_seed: 0
+
+# game. The paper does not give the alphabet or maximum length for Study 2; we keep Study 1's
+# alphabet of 100 and use a maximum length of 5 with the stop symbol.
+n_candidates: 20
+vocab_size: 100
+msg_len: 5
+variable_length: true
+
+# agents
+encoder: paper             # 8 conv layers, 32 filters, strides 2,1,1,2,1,2,1,2, batch norm (Appendix B)
+rnn: lstm
+feature_dim: 50
+hidden_dim: 50
+
+# learning
+mode: gumbel
+temperature: 2.0          # as in Level 1 (1.0 collapsed there)
+optimizer: adam            # changed from the paper (RMSprop, lr 1e-4), as in Study 1
+lr: 0.001
+batch_size: 32
+epochs: 50
+steps_per_epoch: 1000
+
+# evaluation: train and test accuracy (paper Table 3), topsim over shape, colour, floor and the
+# 3x3 location grid
+eval_train: true
+topsim_meaning: hamming
+n_permutations: 200
+eval_games: 1000

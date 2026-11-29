@@ -70,6 +70,8 @@ def main() -> None:
     parser.add_argument("sweep", type=Path)
     parser.add_argument("--set", nargs="*", default=[], help="key=value overrides applied to every run")
     parser.add_argument("--dry_run", action="store_true")
+    parser.add_argument("--summary_only", action="store_true",
+                        help="do not train: write the summary tables from the runs that have finished")
     parser.add_argument("--seeds", type=int, nargs="+", default=None,
                         help="run only these seeds (e.g. one process per seed, in parallel); "
                              "re-run without it afterwards to write the full summary")
@@ -100,6 +102,9 @@ def main() -> None:
         if final_path.exists():
             print(f"[{i}/{len(configs)}] skip {config['run_name']} (already done)")
             final = json.loads(final_path.read_text())
+        elif args.summary_only:
+            print(f"[{i}/{len(configs)}] missing {config['run_name']} (not run yet)")
+            continue
         else:
             print(f"[{i}/{len(configs)}] run {config['run_name']}")
             final = train.run(config)

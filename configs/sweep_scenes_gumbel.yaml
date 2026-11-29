@@ -1,0 +1,9 @@
+# Study 2, paper Table 3: games A-D with Gumbel (configs/scenes_gumbel.yaml), 3 seeds each (12 runs). GPU.
+name: scenes_gumbel
+base: configs/scenes_gumbel.yaml
+seeds: [0, 1, 2]
+runs:
+  - {scene_game: A, n_candidates: 20}
+  - {scene_game: B, n_candidates: 2}
+  - {scene_game: C, n_candidates: 2}
+  - {scene_game: D, n_candidates: 2}

@@ -17,30 +17,34 @@ are the plan. Everything below is done in the browser; nothing needs installing 
 3. **Push the code.** The notebook clones the `paper-reimplementation` branch from GitHub, so it
    has to be pushed first: `git push -u origin paper-reimplementation`.
 
-## Each session
+## Running the two background jobs
 
-1. Kaggle → Create → New Notebook.
-2. Right panel: **Add Input** → your `study2-scenes` dataset. **Settings → Accelerator → GPU T4 x2**,
-   **Internet → On**.
-3. In a code cell:
+Study 2 is split into two jobs that each fill one Kaggle session (both GPUs busy, under the 12-hour
+limit). Run them as **background versions**, so the browser does not need to stay open:
+
+| Job | GPU 0 | GPU 1 | Time |
+|---|---|---|---|
+| 1 | Gumbel games B, C, D × 3 seeds | REINFORCE long run (game B, 150k steps), then Gumbel game A seed 0 | ~7 h |
+| 2 | Gumbel game A seed 1 | Gumbel game A seed 2 | ~5 h |
+
+For each job:
+1. Open your notebook. Check the right panel: your `study2-scenes` dataset under Input,
+   **Accelerator: GPU T4 x2**, **Internet: On**.
+2. **Delete every other cell** (a background run re-runs the whole notebook) and leave one cell:
    ```
-   !git clone -b paper-reimplementation https://github.com/alliathar/emergent-lang-decoding.git
+   !git clone -q -b paper-reimplementation https://github.com/alliathar/emergent-lang-decoding.git
    %cd emergent-lang-decoding
-   !python scripts/kaggle_study2.py --benchmark
+   !python scripts/kaggle_study2.py --job 1
    ```
-   The benchmark prints the time per step and per run for each game. Send those numbers back so
-   we can plan the sessions (a session stops after 12 hours).
-4. Then run games, for example:
-   ```
-   !python scripts/kaggle_study2.py --games B C D
-   ```
-   Each game runs its 3 seeds split over the two GPUs. Runs that already finished are skipped, so
-   if a session times out, start a new one and run the same command (but note results only
-   survive if you download them; see below).
-5. **Download the results** before the session ends: the script writes
-   `/kaggle/working/study2_results.zip` (right panel → Output). Unzip it into the project folder
-   so `results/scenes_ours/` and `results/summaries/scenes_ours*.csv` land in place.
+   (`--job 2` for the second job.)
+3. **Save Version** (top right) → **Save & Run All (Commit)** → Save. You can close the tab.
+4. To watch it: your notebook page → **Versions** → the running version → **Log**. Every 10 minutes
+   it prints the latest epoch of each run.
+5. When it finishes: open that version → **Output** → download `study2_results.zip`. Unzip it into the
+   project folder (it contains `results/`), or send it over to be merged.
 
-Tips: "Save Version → Save & Run All (Commit)" runs the notebook in the background even if you close
-the browser, and keeps `/kaggle/working` as the version's output. Interactive sessions stop after
-some idle time.
+Run job 2 after job 1 finishes (free accounts usually get one GPU session at a time). Check your
+remaining GPU quota on your Kaggle profile first; if `GPU T4 x2` counts double, the two jobs use about
+24 of the weekly ~30 hours.
+
+To time things first: `!python scripts/kaggle_study2.py --benchmark` in an interactive session.
