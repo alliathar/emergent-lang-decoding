@@ -1,0 +1,6 @@
+position,symbol,count,best_attribute,best_value,p_value_given_symbol,p_value_base_rate
+0,86,3000,shape,box,0.2007,0.2007
+1,98,3000,shape,box,0.2007,0.2007
+2,72,3000,shape,box,0.2007,0.2007
+3,41,3000,shape,box,0.2007,0.2007
+4,72,3000,shape,box,0.2007,0.2007

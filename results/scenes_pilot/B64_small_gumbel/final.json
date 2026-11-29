@@ -1,0 +1,37 @@
+{
+  "run_name": "B64_small_gumbel",
+  "chance": 0.5,
+  "train_time_sec": 4783.6,
+  "final_train_acc": 0.49515625,
+  "final_val_acc": 0.5,
+  "attributes": [
+    "shape",
+    "colour",
+    "floor",
+    "x",
+    "y"
+  ],
+  "train": {
+    "acc": 0.464,
+    "acc_random_msg": 0.464,
+    "acc_fixed_msg": 0.464,
+    "topsim": 0.0,
+    "topsim_p": 1.0,
+    "n_unique_messages": 1,
+    "items_per_message": 3000.0,
+    "alphabet_used": 3,
+    "mean_length": 5.0
+  },
+  "test": {
+    "acc": 0.464,
+    "acc_random_msg": 0.464,
+    "acc_fixed_msg": 0.464,
+    "topsim": 0.0,
+    "topsim_p": 1.0,
+    "n_unique_messages": 1,
+    "items_per_message": 1000.0,
+    "alphabet_used": 3,
+    "mean_length": 5.0,
+    "pct_novel_messages": 0.0
+  }
+}
