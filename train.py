@@ -24,7 +24,7 @@ import torch.nn.functional as F
 import yaml
 from torch.distributions import Categorical
 
-from data import shapes, shapes3d, visa
+from data import scenes, shapes, shapes3d, visa
 from data.shapes import ShapeSplit, cross_split
 from eval import metrics, plots
 from models.listener import Listener
@@ -43,8 +43,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "seed": 0,                 # training seed: weight init, game sampling, Gumbel noise
     "device": "auto",          # auto | cpu | cuda
     # data (data_seed is separate so every training seed sees the same images and held-out pairs)
-    "dataset": "shapes",       # shapes (Level 1, generated 2D) | 3dshapes (data/shapes3d.py) | visa (data/visa.py)
-    "data_path": None,         # 3dshapes: the .h5 file; visa: the XML folder; None -> under data/raw/
+    "dataset": "shapes",       # shapes (Level 1) | 3dshapes (data/shapes3d.py) | visa (data/visa.py) | scenes (data/scenes.py)
+    "data_path": None,         # 3dshapes: the .h5 file; visa: the XML folder; scenes: the .npz; None -> under data/raw/
     "data_seed": 0,
     "n_train": 3000,
     "n_val": 500,
@@ -54,6 +54,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "jitter": 2,               # shapes only
     "n_chimeras": 100,         # visa only: size of each chimera split
     "visa_include_no_evidence": False,  # visa only: keep attributes tagged <no_evidence/>
+    "scene_game": "A",         # scenes only: the paper's game A | B | C | D (set n_candidates to match)
+    "image_size": 124,         # scenes only: rendered image side (the paper's is 124)
     # game
     "n_candidates": 4,         # K
     "hard_distractors": False, # distractors share >= 2 attributes with the target
@@ -118,7 +120,9 @@ def default_run_name(config: dict[str, Any]) -> str:
     distractors = "hard" if config["hard_distractors"] else "random"
     name = (f"{config['mode']}_V{config['vocab_size']}_L{config['msg_len']}"
             f"_K{config['n_candidates']}_{distractors}_s{config['seed']}")
-    if config["dataset"] != "shapes":  # Level 1 names stay as they were
+    if config["dataset"] == "scenes":
+        name = f"scenes{config['scene_game']}_{config['image_size']}px_{config['encoder']}_{name}"
+    elif config["dataset"] != "shapes":  # Level 1 names stay as they were
         name = f"{config['dataset']}_{name}"
     return name + "_nocomm" if config["no_comm"] else name
 
@@ -144,6 +148,8 @@ def build_splits(config: dict[str, Any]) -> dict[str, ShapeSplit]:
     if config["dataset"] == "3dshapes":
         return shapes3d.build_splits(config["n_train"], config["n_val"], config["n_test"], config["n_heldout"],
                                      config["holdout_frac"], config["data_seed"], config["data_path"])
+    if config["dataset"] == "scenes":
+        return scenes.build_splits(config["scene_game"], config["image_size"], config["data_seed"], config["data_path"])
     if config["dataset"] == "visa":
         return visa.build_splits(config["n_test"], config["n_chimeras"], config["data_seed"],
                                  config["data_path"], config["visa_include_no_evidence"])
@@ -197,7 +203,7 @@ def train_step(
         message = speaker(targets)
         onehots = message.onehots
 
-    logits = listener(onehots, split.float_images(candidates))
+    logits = listener(onehots, split.float_images(candidates, listener=True))
     ce = F.cross_entropy(logits, pos, reduction="none")
     loss = ce.mean()  # the shared game loss; in gumbel mode its gradient reaches the speaker too
 

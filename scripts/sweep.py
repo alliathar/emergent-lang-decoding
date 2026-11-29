@@ -5,6 +5,7 @@ Usage:
     python scripts/sweep.py configs/sweep_vocab_len.yaml --dry_run          # list runs only
     python scripts/sweep.py configs/sweep_vocab_len.yaml --set epochs=5     # override for every run
     python scripts/sweep.py configs/sweep_vocab_len.yaml --seeds 1          # only seed 1
+    python scripts/sweep.py configs/sweep_scenes_ours.yaml --only scene_game=A   # only matching runs
 
 A sweep YAML has:
     name:  used for the output folder results/<name>/ and the summary file names
@@ -37,7 +38,7 @@ sys.path.insert(0, str(PROJECT_ROOT))  # so `python scripts/sweep.py` can import
 import train  # noqa: E402
 
 # Keys already encoded in train.default_run_name; any other varied key is appended to the name.
-NAMED_KEYS = {"dataset", "mode", "vocab_size", "msg_len", "n_candidates", "hard_distractors", "seed", "no_comm"}
+NAMED_KEYS = {"dataset", "scene_game", "image_size", "encoder", "mode", "vocab_size", "msg_len", "n_candidates", "hard_distractors", "seed", "no_comm"}
 METRIC_COLUMNS = ["acc", "acc_random_msg", "acc_fixed_msg", "topsim", "topsim_p", "n_unique_messages",
                   "items_per_message", "alphabet_used", "mean_length", "pct_novel_messages"]
 
@@ -72,6 +73,9 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", default=None,
                         help="run only these seeds (e.g. one process per seed, in parallel); "
                              "re-run without it afterwards to write the full summary")
+    parser.add_argument("--only", nargs="*", default=[],
+                        help="key=value: run only the grid/runs entries with these values "
+                             "(re-run without it afterwards to write the full summary)")
     args = parser.parse_args()
 
     sweep = yaml.safe_load(args.sweep.read_text())
@@ -79,6 +83,10 @@ def main() -> None:
         sweep["seeds"] = args.seeds
     extra = parse_set(args.set)
     all_overrides = expand(sweep)
+    only = parse_set(args.only)
+    all_overrides = [o for o in all_overrides if all(o.get(k) == v for k, v in only.items())]
+    if not all_overrides:
+        sys.exit(f"no runs match --only {args.only}")
     configs = [run_config(sweep, overrides, extra) for overrides in all_overrides]
     varied = set().union(*all_overrides) | set(extra)
     print(f"sweep {sweep['name']}: {len(configs)} runs")

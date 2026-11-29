@@ -164,6 +164,10 @@ class ShapeSplit:
     `images` can also be attribute vectors (N x D, data/visa.py); `value_scale` is what
     float_images divides by (255 for uint8 pixels, 1 for 0/1 vectors). `item_info`, if
     given, is what `describe` returns per item (e.g. {"concept": "cat"}).
+    `listener_images`, if given, is what the listener sees of each item (a different view, as in
+    games C and D of data/scenes.py); otherwise both agents see `images`.
+    With `exclude_same_combo` (the default) a distractor never has the target's exact attribute
+    combination; without it, distractors are any other item, as in Lazaridou et al. 2018.
     """
 
     name: str
@@ -174,6 +178,8 @@ class ShapeSplit:
     attributes: dict[str, list[str]] = field(default_factory=lambda: ATTRIBUTES)
     value_scale: float = 255.0
     item_info: list[dict[str, str]] | None = None
+    listener_images: torch.Tensor | None = None
+    exclude_same_combo: bool = True
     combo_ids: np.ndarray = field(init=False)
     n_combos: int = field(init=False)
     _hard_pool: dict[int, np.ndarray] = field(init=False, repr=False)
@@ -211,14 +217,20 @@ class ShapeSplit:
         return {name: values[int(v)] for (name, values), v in zip(self.attributes.items(), self.attrs[i])}
 
     def to(self, device: torch.device | str) -> "ShapeSplit":
-        """Move the image tensor to `device` (the whole dataset is small enough to live there)."""
+        """Move the image tensor(s) to `device` (the whole dataset is small enough to live there)."""
         self.images = self.images.to(device)
+        if self.listener_images is not None:
+            self.listener_images = self.listener_images.to(device)
         return self
 
-    def float_images(self, idx: np.ndarray | torch.Tensor) -> torch.Tensor:
-        """Index images and convert to float in [0, 1]. Keeps any leading index shape."""
-        idx_t = torch.as_tensor(idx, device=self.images.device)
-        flat = self.images[idx_t.reshape(-1)].float() / self.value_scale
+    def float_images(self, idx: np.ndarray | torch.Tensor, listener: bool = False) -> torch.Tensor:
+        """Index images and convert to float in [0, 1]. Keeps any leading index shape.
+
+        listener=True returns the listener's view of each item when the split has one.
+        """
+        source = self.listener_images if listener and self.listener_images is not None else self.images
+        idx_t = torch.as_tensor(idx, device=source.device)
+        flat = source[idx_t.reshape(-1)].float() / self.value_scale
         return flat.reshape(*idx_t.shape, *self.images.shape[1:])
 
     def hard_pool(self, combo_id: int) -> np.ndarray:
@@ -271,11 +283,17 @@ class ShapeSplit:
             return rng.choice(self.distractor_idx, size=size)
 
         out = draw((len(targets), n))
-        # Rejection sampling: redraw any distractor that matches its target's combination.
-        bad = self.combo_ids[out] == self.combo_ids[targets][:, None]
+
+        def clashes(out: np.ndarray) -> np.ndarray:
+            if self.exclude_same_combo:  # the distractor has the target's combination
+                return self.combo_ids[out] == self.combo_ids[targets][:, None]
+            return out == targets[:, None]  # the distractor is the target itself
+
+        # Rejection sampling: redraw any distractor that clashes with its target.
+        bad = clashes(out)
         while bad.any():
             out[bad] = draw(int(bad.sum()))
-            bad = self.combo_ids[out] == self.combo_ids[targets][:, None]
+            bad = clashes(out)
         return out
 
     def _hard_distractors(self, combo_id: int, n: int, rng: np.random.Generator) -> np.ndarray:
@@ -302,6 +320,9 @@ def cross_split(name: str, target_split: ShapeSplit, distractor_split: ShapeSpli
         distractor_idx=np.arange(n),
         attributes=target_split.attributes,
         value_scale=target_split.value_scale,
+        listener_images=None if target_split.listener_images is None or distractor_split.listener_images is None
+        else torch.cat([distractor_split.listener_images, target_split.listener_images]),
+        exclude_same_combo=target_split.exclude_same_combo,
         item_info=None if target_split.item_info is None or distractor_split.item_info is None
         else distractor_split.item_info + target_split.item_info,
     )

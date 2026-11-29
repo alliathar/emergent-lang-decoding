@@ -73,7 +73,7 @@ def play(
         pos = torch.as_tensor(target_pos[start : start + batch_size], device=device)
         targets = split.float_images(cand[np.arange(len(cand)), pos.cpu().numpy()])
         onehots = make_messages(message_mode, speaker, targets, rng)
-        logits = listener(onehots, split.float_images(cand))
+        logits = listener(onehots, split.float_images(cand, listener=True))
         correct += (logits.argmax(dim=1) == pos).sum().item()
         loss_sum += F.cross_entropy(logits, pos, reduction="sum").item()
     return {"acc": correct / len(candidates), "loss": loss_sum / len(candidates)}
