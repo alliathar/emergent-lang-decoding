@@ -201,6 +201,9 @@ features barely differ between images (spread 0.002), and training drove them to
 | + sigmoid on the CNN output (bounded scores) | 0.49 | 0.7 (bounded) | 4.48 |
 | Listener trained by cross-entropy, speaker by REINFORCE | 0.52 | 0.693 (tied scores) | 4.60 |
 
+A fifth pilot (REINFORCE with listener entropy bonus 0.01) ran in the same Kaggle session, but its
+output was lost before we could read it, so we do not report it.
+
 The exploding listener scores were a symptom, not the cause: bounding them (sigmoid) did not help.
 The underlying problem is a deadlock. The speaker starts by sending random symbols (entropy ≈ ln 100);
 the listener cannot learn to use random messages, so it learns to ignore them (most clearly in the
