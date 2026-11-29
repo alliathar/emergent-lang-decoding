@@ -151,3 +151,65 @@ becoming confidently wrong. We tested whether a larger listener entropy bonus wo
 A larger bonus does not help, and a much larger one prevents learning. We keep the paper's value.
 These runs also scored higher than the earlier 0.60 run although the speaker never used the stop
 symbol at length 2, which points to large seed-to-seed variation; the 3-seed sweep above measures it.
+
+### The only public reimplementation
+
+[NickLeoMartin/emergent_comm_rl](https://github.com/NickLeoMartin/emergent_comm_rl) (Keras, archived
+2020) cannot serve as a reference to check our results against. It covers Study 1 only and never
+finished it: messages are a single symbol, the listener scores candidates with a softmax over
+concatenated inputs rather than the paper's dot product, it trains with batch size 1, and the only
+results it reports are at chance after 100 updates. It also has bugs that would affect any numbers:
+the target is never placed in the last of the 5 slots, its topographic similarity pairs messages
+with the wrong vectors (it removes list items while iterating) and has the wrong sign, and its XML
+reader drops every attribute after a `<no_evidence/>` tag. Our sanity checks are therefore our own
+baselines: chance, the random- and fixed-message ablations, and the no-communication listener.
+
+## Study 2: pixel input (rendered 3D scenes)
+
+### The data
+
+The paper's MuJoCo scenes were not released, so we render our own to its description
+([data/scenes.py](data/scenes.py)): one object per 124×124 image, 8 colours × 5 shapes, 100 scenes
+per combination with a random floor colour, location and rotation (4000 scenes), split 75/25.
+Games A–D follow Table 3: A has 19 distractors; B, C and D have 1; C and D show the listener the
+target from a "different viewpoint", which we implement as the same scene with the object moved;
+D keeps 5 of the 8 colours so that colours and shapes are balanced. Not specified by the paper,
+and chosen by us: floor colours, camera, lighting, object sizes, placement area, which 5 colours
+game D keeps, and which 2500 scenes game C uses.
+
+**Distractors are drawn uniformly, so they can share the target's colour and shape.** The paper
+implies this: its Table 5 gives 98.8% for a listener that knows colour and shape in the
+1-distractor games, exactly what you get when 1 distractor in 40 has the target's colour and shape
+and the listener then guesses (1 − 1/40 × 1/2 = 0.9875).
+
+### Pilot findings (game B, one seed)
+
+**The paper's batch normalisation is necessary.** With our small Level 1 CNN (no batch norm), both
+agents' CNNs collapsed: every unit of the last conv layer output zero for every image (dead ReLUs),
+so the listener gave both candidates the same score and the loss sat at exactly ln 2 for 10k steps,
+even with Gumbel. The scenes are mostly floor and the object is small, so at the start the CNN's
+features barely differ between images (spread 0.002), and training drove them to zero. The paper's
+8-layer CNN, with batch norm after every layer, does not collapse.
+
+**REINFORCE did not learn on pixels; Gumbel did.** Game B, 124×124, the paper's CNN, 15k steps:
+
+| Learning | Val accuracy (chance 0.50) | Listener loss | Speaker entropy |
+|---|---|---|---|
+| Gumbel | **0.83** (rising) | 0.26 | 1.06 |
+| REINFORCE (paper's 0/1 reward, + baseline, Adam 1e-3) | 0.47 | exploded to ~600 | 4.47 (≈ uniform) |
+| + gradient clipping (norm 1) | 0.48 | exploded to ~1600 | 4.53 |
+| + sigmoid on the CNN output (bounded scores) | 0.49 | 0.7 (bounded) | 4.48 |
+| Listener trained by cross-entropy, speaker by REINFORCE | 0.52 | 0.693 (tied scores) | 4.60 |
+
+The exploding listener scores were a symptom, not the cause: bounding them (sigmoid) did not help.
+The underlying problem is a deadlock. The speaker starts by sending random symbols (entropy ≈ ln 100);
+the listener cannot learn to use random messages, so it learns to ignore them (most clearly in the
+last row, where it settles on tied scores); and then the speaker's reward does not depend on what it
+says, so REINFORCE gets no signal. Gumbel escapes because the listener's gradient reaches the speaker
+directly through the message. In Study 1 REINFORCE did escape, probably because VisA vectors need no
+visual learning: here both agents must learn to see from scratch with one bit of feedback per game.
+
+We therefore run the Table 3 sweep with Gumbel and the paper's CNN, agents and games
+(`configs/scenes_gumbel.yaml`), and one REINFORCE run 10× longer (150k steps) as evidence.
+
+<!-- STUDY 2 RESULTS -->
